@@ -54,7 +54,7 @@ const GLITCH_COLLECTIONS: GlitchCollection[] = [
     subtitle: 'Double-Faced Camel & Espresso',
     accentHex: '#8C6E52',
     modelImage: '/src/assets/images/runway_look_18_camel_1797309429519.jpg',
-    nextThumb: '/src/assets/images/runway_look_19_lace_1797309429836.jpg',
+    nextThumb: '/src/assets/images/runway_look_19_modest_1797314042465.jpg',
     fallbackTone: 'from-[#F4F2EE] to-[#E6DDD2]',
     featuredProduct: {
       id: 'gl-201',
@@ -73,7 +73,7 @@ const GLITCH_COLLECTIONS: GlitchCollection[] = [
     slug: 'celeste',
     subtitle: 'Calais Guipure & Organza',
     accentHex: '#6F828E',
-    modelImage: '/src/assets/images/runway_look_19_lace_1797309429836.jpg',
+    modelImage: '/src/assets/images/runway_look_19_modest_1797314042465.jpg',
     nextThumb: '/src/assets/images/runway_look_16_crimson_1797309427004.jpg',
     fallbackTone: 'from-[#F4F2EE] to-[#E3E9EC]',
     featuredProduct: {
@@ -81,8 +81,7 @@ const GLITCH_COLLECTIONS: GlitchCollection[] = [
       name: 'CELESTE GUIPURE GOWN',
       price: 5400,
       material: 'Calais Lace & Silk Organza',
-      image:
-        'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=400&q=80',
+      image: '/src/assets/images/runway_look_19_modest_1797314042465.jpg',
       fallbackTone: 'from-[#FAF9F6] to-[#E6ECEF]',
       lookTitle: 'Collection Celeste',
     },

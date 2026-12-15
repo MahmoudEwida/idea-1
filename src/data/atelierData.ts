@@ -94,8 +94,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'COLOR-BLOCK KNIT DRESS',
         price: 2480,
         material: 'Scottish Cashmere & Silk',
-        image:
-          'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/runway_look_15_clean_1797313127333.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#EDEAE3]',
         lookTitle: 'Look 15',
       },
@@ -156,8 +155,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'WASHED SILK COLLAR SHIRT',
         price: 920,
         material: 'Sandwashed Ivory Silk Twill',
-        image:
-          'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/modest_tailoring_editorial_1797314039549.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#EEEAE3]',
         lookTitle: 'Look 16',
       },
@@ -178,8 +176,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'DRAPED CHAMPAGNE SILK BLOUSE',
         price: 1140,
         material: '22-Momme Como Silk Charmeuse',
-        image:
-          'https://images.unsplash.com/photo-1551163943-3f6a855d1153?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/runway_look_17_ivory_1797309426887.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#EEE9E1]',
         lookTitle: 'Look 17',
       },
@@ -188,8 +185,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'PLEATED CREAM WOOL TROUSER',
         price: 1290,
         material: 'High-Twist Virgin Merino Wool',
-        image:
-          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/modest_resort_linen_1797314042881.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#ECE7DE]',
         lookTitle: 'Look 17',
       },
@@ -230,8 +226,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'ESPRESSO RIBBED COLUMN DRESS',
         price: 1580,
         material: 'Extra-Fine Merino & Mulberry Silk',
-        image:
-          'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/modest_evening_silk_1797314041777.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#E7E1D8]',
         lookTitle: 'Look 18',
       },
@@ -254,7 +249,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
     title: 'Celeste Guipure Lace Gown',
     subtitle: 'Hand-appliquéd Calais lace gown with sheer silk organza layers',
     seasonNote: 'Eighty hours of atelier hand embroidery',
-    modelImage: '/src/assets/images/runway_look_19_lace_1797309429836.jpg',
+    modelImage: '/src/assets/images/runway_look_19_modest_1797314042465.jpg',
     fallbackTone: 'from-[#F4F2EE] via-[#ECE8E0] to-[#E2DCD2]',
     pieces: [
       {
@@ -262,8 +257,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'CELESTE GUIPURE LACE GOWN',
         price: 5400,
         material: 'Calais Guipure & Silk Organza',
-        image:
-          'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/runway_look_19_modest_1797314042465.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#E7ECEE]',
         lookTitle: 'Look 19',
       },
@@ -282,8 +276,7 @@ export const LOOKBOOK_ENTRIES: LookbookEntry[] = [
         name: 'POWDER BARATHEA EVENING JACKET',
         price: 2240,
         material: 'Huddersfield Wool Barathea',
-        image:
-          'https://images.unsplash.com/photo-1548624313-0396c75e4b1a?auto=format&fit=crop&w=640&q=80',
+        image: '/src/assets/images/modest_tailoring_editorial_1797314039549.jpg',
         fallbackTone: 'from-[#FAF9F6] to-[#E8ECEF]',
         lookTitle: 'Look 19',
       },
@@ -308,8 +301,7 @@ export const COLLECTION_EDITS: CollectionEdit[] = [
     subtitle: 'Architectural gowns in liquid silk & Calais lace',
     description:
       'Cut directly from your posture and cadence. Built with weightless internal corsetry so you move freely from ceremony to midnight.',
-    image:
-      'https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=900&q=85',
+    image: '/src/assets/images/modest_bridal_couture_1797314040346.jpg',
     fallbackTone: 'from-[#EAE6DF] to-[#D8D1C7]',
     offsetClass: 'md:mt-0',
     parallaxY: -44,
@@ -322,8 +314,7 @@ export const COLLECTION_EDITS: CollectionEdit[] = [
     subtitle: 'Full-canvas suiting in unhurried neutral wools',
     description:
       'Soft Italian shoulders, hand-basted horsehair interlinings, and trousers balanced to fall cleanly without a single break.',
-    image:
-      'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=900&q=85',
+    image: '/src/assets/images/modest_tailoring_editorial_1797314039549.jpg',
     fallbackTone: 'from-[#E2DAD0] to-[#CBBFAE]',
     offsetClass: 'md:mt-16',
     parallaxY: 32,
@@ -336,8 +327,7 @@ export const COLLECTION_EDITS: CollectionEdit[] = [
     subtitle: 'Sunlit Belgian linen & washed silk resort wear',
     description:
       'Unstructured silhouettes for warm latitudes—generous hems, raw selvedge edges, and breathable textiles that soften with every summer.',
-    image:
-      'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=85',
+    image: '/src/assets/images/modest_resort_linen_1797314042881.jpg',
     fallbackTone: 'from-[#EFECE6] to-[#DDD7CC]',
     offsetClass: 'md:mt-6',
     parallaxY: -22,
@@ -530,8 +520,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     client: 'CLAIRE DE MONTFORT',
     role: 'Art Advisor · Geneva',
     garment: 'Double-Faced Camel Coat & Ivory Suiting',
-    portrait:
-      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85',
+    portrait: '/src/assets/images/modest_client_portrait_1797314041917.jpg',
     fallbackTone: 'from-[#35322E] to-[#23211E]',
   },
   {
@@ -541,8 +530,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     client: 'ELENA VANDENBERG',
     role: 'Gallery Director · Antwerp',
     garment: 'Three-Piece Espresso Barathea Ensemble',
-    portrait:
-      'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=85',
+    portrait: '/src/assets/images/modest_evening_silk_1797314041777.jpg',
     fallbackTone: 'from-[#332F2B] to-[#1F1D1B]',
   },
   {
@@ -552,8 +540,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     client: 'SOPHIE LAURENT-BELLINI',
     role: 'Architect · Milan',
     garment: 'Bespoke Ivory Silk Organza Bridal Gown',
-    portrait:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
+    portrait: '/src/assets/images/modest_bridal_couture_1797314040346.jpg',
     fallbackTone: 'from-[#393530] to-[#23211E]',
   },
 ];

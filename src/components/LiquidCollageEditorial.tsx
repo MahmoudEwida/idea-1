@@ -31,12 +31,9 @@ const COLLAGE_EDITORIALS: CollageEditorial[] = [
     photographer: 'Elise Garnier',
     stylist: 'Maude Griffon',
     editLabel: 'Bridal Couture',
-    leftPhoto:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
-    centerPhoto:
-      'https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=700&q=85',
-    rightPhoto:
-      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85',
+    leftPhoto: '/src/assets/images/modest_bridal_couture_1797314040346.jpg',
+    centerPhoto: '/src/assets/images/runway_look_19_modest_1797314042465.jpg',
+    rightPhoto: '/src/assets/images/modest_client_portrait_1797314041917.jpg',
     fallbackTone: 'from-[#E8E1D7] to-[#D1C6B8]',
   },
   {
@@ -48,12 +45,9 @@ const COLLAGE_EDITORIALS: CollageEditorial[] = [
     photographer: 'Henri Delacroix',
     stylist: 'Solène Marchand',
     editLabel: 'Architectural Tailoring',
-    leftPhoto:
-      'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=85',
-    centerPhoto:
-      'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=700&q=85',
-    rightPhoto:
-      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85',
+    leftPhoto: '/src/assets/images/modest_tailoring_editorial_1797314039549.jpg',
+    centerPhoto: '/src/assets/images/runway_look_16_crimson_1797309427004.jpg',
+    rightPhoto: '/src/assets/images/runway_look_18_camel_1797309429519.jpg',
     fallbackTone: 'from-[#E2DAD0] to-[#C8BCB0]',
   },
   {
@@ -65,12 +59,9 @@ const COLLAGE_EDITORIALS: CollageEditorial[] = [
     photographer: 'Grace Underwood',
     stylist: 'Camille Laurent',
     editLabel: 'Private Living',
-    leftPhoto:
-      'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=85',
-    centerPhoto:
-      'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=85',
-    rightPhoto:
-      'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=85',
+    leftPhoto: '/src/assets/images/modest_resort_linen_1797314042881.jpg',
+    centerPhoto: '/src/assets/images/modest_evening_silk_1797314041777.jpg',
+    rightPhoto: '/src/assets/images/runway_look_17_ivory_1797309426887.jpg',
     fallbackTone: 'from-[#ECE7DF] to-[#D6CEC2]',
   },
 ];

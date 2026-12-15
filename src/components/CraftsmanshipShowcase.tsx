@@ -6,7 +6,8 @@ import look15Knit from '../assets/images/runway_look_15_clean_1797313127333.jpg'
 import look16Crimson from '../assets/images/runway_look_16_crimson_1797309427004.jpg';
 import look17Ivory from '../assets/images/runway_look_17_ivory_1797309426887.jpg';
 import look18Camel from '../assets/images/runway_look_18_camel_1797309429519.jpg';
-import look19Lace from '../assets/images/runway_look_19_lace_1797309429836.jpg';
+import look19Lace from '../assets/images/runway_look_19_modest_1797314042465.jpg';
+import modestBridal from '../assets/images/modest_bridal_couture_1797314040346.jpg';
 
 interface CraftsmanshipShowcaseProps {
   onScrollToY: (y: number, immediate?: boolean) => void;
@@ -36,8 +37,7 @@ const COUTURE_STORIES: CoutureStory[] = [
       'Weightless internal corsetry wrapped in triple-layer Como silk organza—cut on the bias so every step reads like water catching daylight.',
     atelierNote: 'Hand-draped on the client form across four Paris fittings',
     fabricOrigin: 'Como, Italy · 22 Momme Silk',
-    image:
-      'https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=1200&q=85',
+    image: modestBridal,
     accentTone: '#E8DFD3',
   },
   {
