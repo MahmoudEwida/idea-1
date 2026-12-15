@@ -1,0 +1,6 @@
+{
+  "name": "Maison Sélène — Bespoke Couture Atelier",
+  "description": "Quiet-luxury couture tailoring, bridal, and bespoke wardrobe atelier crafted slowly by hand in Paris.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

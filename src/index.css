@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-alabaster: #F4F2EE;
+  --color-linen: #ECE9E3;
+  --color-espresso: #1E1D1B;
+  --color-obsidian: #1A1918;
+  --color-taupe: #7A756D;
+}
+
+:root {
+  --tds-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F4F2EE;
+    color: #1A1918;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+/* Global solid black editorial pointer cursor (never a circle) */
+html,
+body,
+* {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2L18.5 11.2L11.2 12.6L7.4 19.2L3 2Z' fill='%230E0D0C' stroke='%23FAF9F6' stroke-width='1.35' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+}
+
+a,
+button,
+[role="button"],
+.cursor-pointer,
+.cursor-ns-resize {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 11.8L12.1 13.4L8.1 20.5L3 2Z' fill='%23000000' stroke='%23FAF9F6' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer !important;
+}
+
+input,
+textarea {
+  cursor: text !important;
+}
+
+/* Warm editorial color-grading unifying all photography */
+.editorial-grade {
+  filter: contrast(0.96) saturate(0.84) sepia(0.08);
+}
+
+.editorial-grade-rich {
+  filter: contrast(1.02) saturate(0.86) sepia(0.06);
+}
+
+/* Subtle horizontal marquee animation */
+@keyframes atelier-marquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-atelier-marquee {
+  display: flex;
+  width: max-content;
+  animation: atelier-marquee 38s linear infinite;
+}
+
+.animate-atelier-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-atelier-marquee {
+    animation: none;
+  }
+}
+
+/* Subtle linen weave fallback texture */
+.linen-weave {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(26, 25, 24, 0.025) 0px,
+      rgba(26, 25, 24, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(26, 25, 24, 0.02) 0px,
+      rgba(26, 25, 24, 0.02) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Hide scrollbars cleanly in custom containers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

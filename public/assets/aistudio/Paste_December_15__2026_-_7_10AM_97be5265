@@ -1,0 +1,1169 @@
+# Gradient Arc Carousel — a full-screen WebGL poster row on a colour-shifting gradient, with a glass cube and a scattered grid view
+
+Add a full-screen hero to my site: a row of tall poster cards across the middle of a soft pastel gradient. The row is flat in the middle and bends only at the screen edges, where the outer cards tilt inward, rise, stretch and split into red, green and blue outlines. Drag it, flick it, scroll it with the wheel or trackpad, or use the arrow keys, and it glides with inertia and loops forever. The gradient behind it changes colour as the row moves. Hover a card and it dissolves through a blocky pixel mosaic while its name appears in big monospace type at the bottom left. Under the row a small glass cube with rounded edges spins slowly, with an abstract shape floating inside it on a spring so it trails and wobbles behind the shell; five colour names at the bottom right recolour that shape. A LIST / GRID switch at the top flies the cards into a loose, scattered board where the cursor slides everything the other way and the cards near the edges bend outward. Everything is drawn in one WebGL canvas, with no libraries.
+
+## How it behaves
+**Layout (list view)**
+- The component fills the element it is in (by default `100dvh` tall and the full width). The page must not scroll.
+- Cards are 4.67 : 7 posters. Card height is 44.4% of the container's height (kept between 200px and 520px, and never wider than 62% of the width), and the gap between cards is 8px at a 900px-tall container. The top edges sit at 21.45% of the height. Corner radius is 20px at 900px tall.
+- The active card is in the middle and the row is flat there. Cards get shorter with distance, but only as a step: each card keeps a flat bottom edge, full height up to 0.8 cards from the centre, easing down to 77% height at 2.4 cards and beyond.
+- Only the cards near the screen edges bend. Starting at half the half-width of the screen from the centre, a card tilts inward (up to 0.15 rad, the left side clockwise, the right side counter-clockwise), stretches sideways (up to 8% of the half-width) and rises (up to 3.5% of the height). The cards in the middle are never bent.
+- Over each card's top-left corner is a small uppercase monospace label (about 0.65vw, between 10px and 14px) that turns with the card. Labels never run wider than their card.
+- The loop is endless. A picture is never shown twice at the same time: only cards within half the loop's length of the centre are drawn.
+
+**Background**
+- A soft four-colour gradient with slowly drifting blobs fills the container. Each card lends four pastel colours (top-left, top-right, bottom-left, bottom-right). As the row moves, the gradient blends from one card's colours to the next card's, so the whole page changes colour card by card. A little dither stops banding.
+
+**Moving the row**
+- Drag with a mouse, finger or pen: the row follows 1 : 1. A flick carries on and slows with friction 3 (up to 14 cards per second). The wheel and trackpad add speed (0.012 cards per second per pixel, up to 12). Left and right arrow keys step one card. After it slows down the row settles gently on the nearest card.
+- A tap on a side card glides it to the middle. A tap on the middle card calls `onOpen(index)` (nothing else happens, so the page can open its own detail view). Enter does the same for the middle card.
+
+**Hover and glitch**
+- On a mouse, the card under the pointer dissolves through a mosaic of 9 × 13 blocks that clear one by one, and its bottom gets a soft shade. At the same time the big title (about 3.5vw, 30px minimum, 72px maximum) types in at the bottom left with an 8-step wipe. When nothing is hovered, the title is the middle card's name.
+- Glitch: only the cards near the screen edges split into separate red, green and blue outlines, a few pixels at rest and wider while the row moves. The same cards' labels get a red and a cyan shadow. Speed also bends the outlines of those edge cards slightly. The cards in the middle stay clean.
+
+**Opening animation**
+- On load the cards grow from half size and fade in, centre first, one after another, over about 3 seconds with an ease-in-out-quart curve. The glass cube fades in a little after them.
+
+**Glass cube**
+- A rounded cube about 18% of the container's height, centred horizontally at 76.5% of the height, drawn by ray-marching in a shader: it refracts the page behind it, reflects the gradient and a few soft studio lights, has bright edges and a faint blue-green tint that gets deeper with thickness.
+- Inside it floats an abstract blob (a sphere with three crossing arms). The shell spins slowly (faster while the row is moving). The blob is on a spring: it trails the shell's angle, overshoots a little, and sags to one side, so it never turns rigidly with the glass.
+- The colour list at the bottom right (BLACK, RED, GREEN, YELLOW, BLUE) recolours the blob smoothly. The active name has an arrow. A small caption "CROSS" with a down arrow sits under the cube.
+
+**Page chrome**
+- Header in a centred column from 29vw to 71vw: the brand text at the top left, LIST / GRID below it, a small crosshair mark at the top centre, ABOUT and LET'S TALK on the right. Footer: the hub name, the object name and the year. A thin progress line with a tick (the row's position around the loop) sits at the bottom right of the title. These are plain text and can be changed or deleted.
+
+**Grid view**
+- Press GRID: the cards fly from the arc to a loose board over 1.2 seconds with an ease-out-quint curve (the same back to LIST). On the board each card has its own fixed spot on a 5 × 5 layout, so it looks scattered, not tidy. The cards become squarish (12.2% of the width, at most 20.5% of the height, and 1.08 times as tall as wide).
+- The cursor slides the whole board the other way (up to 14% of the width and 13% of the height, a little more for the outer cards), smoothly. Cards near the middle of the screen stay flat; the nearer a card is to the screen edge, the more its outer corner stretches outward, like a sheet bending away from the centre.
+- Labels stand upright beside each card, reading bottom to top (on the left of cards near the right edge). The title and progress line are hidden, the glass cube moves to the middle of the screen and grows a little.
+- Hover works as in the list. Tapping a card goes back to the list centred on that card.
+- On phones (under 700px wide) the board is a 3-column scatter and there is no cursor parallax.
+
+**Touch screens:** drag and flick work as with a mouse. There is no hover, and the title shows the middle card.
+
+**Keyboard:** the stage can be focused with Tab (a thin outline shows). Left and right arrows step through the cards. The LIST / GRID and colour names are real buttons.
+
+**Reduced motion:** no opening animation, no drifting gradient, the cube holds still, the grid change is instant and there is no parallax.
+
+**No WebGL2:** the page shows a short message in place of the canvas.
+
+## Rules
+- React 18+ with TypeScript. Plain JavaScript project? Drop the type annotations. Next.js App Router? Keep `"use client"` at the top of `GradientArcCarousel.tsx`, as written.
+- No libraries to install. Tailwind is fine if my project already uses it, but keep the CSS file as it is (plain `tds-gac` class names, so nothing clashes).
+- Create the files below exactly as written, with the same names and folders (create `components/tds/gradient-arc-carousel/` if it doesn't exist). Do not change the numbers: the card sizes and gaps, the step in heights, the edge-only bending and glitch, the physics and the grid positions are tuned together.
+- Each card is one entry in the `items` array: `src`, `label` (the small caption), `title` (the big caption) and `colors` (the four background colours, as hex codes; two colours also work and the other two are made from them). Aim for 8 to 12 cards, each a different picture. Define the `items` array outside any component, or memoise it, so it is the same object on every render.
+- Pictures must be served from my own site (or a host that sends an `Access-Control-Allow-Origin` header), because WebGL cannot read pictures from a host that does not allow it. About 900px on the long side is plenty. The demo pictures are from thedesignstack.co.in and the names are made up: replace them with my own.
+- The grid places each card by its position in the `items` array (the first nine have their own spots). With more than nine cards, the extra ones go in the first free grid cells in order, which can overlap, so keep to nine for the best result.
+- The component is as tall as `100dvh` by default. To use another height, set `height` on the `.tds-gac` class in my own CSS; it measures itself, so any size works.
+- When done, render `<GradientArcCarouselDemo />` on a page (with nothing else on it, and `body` margin 0) so I can see it.
+
+## Fonts
+Load **Geist Mono** (400) from Google Fonts and set it as `--tds-mono`, for example with `next/font/google` in Next.js. It falls back to the system monospace font without it.
+
+## Files
+
+### `components/tds/gradient-arc-carousel/engine.ts`
+```ts
+// Gradient Arc Carousel engine: a dependency-free WebGL2 renderer.
+// Poster cards sit on a "smile" arc over a drifting gradient. Drag, wheel, arrow keys and taps move the row
+// with inertia; the row loops forever. Labels are real DOM elements that follow each card's corner.
+
+export type CarouselItem = {
+  src: string;
+  label: string; // small caption above the card
+  title: string; // big caption shown on hover / for the centred card
+  colors: [string, string] | [string, string, string, string]; // soft colours (top-left, top-right, bottom-left, bottom-right) this card lends to the page
+};
+export type CarouselView = "list" | "grid";
+export type CarouselOptions = {
+  items: CarouselItem[];
+  reducedMotion?: boolean;
+  onActive?: (index: number) => void; // centred card changed
+  onHover?: (index: number | null) => void; // card under the pointer changed
+  onOpen?: (index: number) => void; // the centred card was clicked
+  onProgress?: (fraction: number) => void; // 0..1 around the loop, every frame
+  onView?: (v: CarouselView) => void; // a tap on a grid card switched back to the list
+};
+export type Carousel = { destroy(): void; setView(v: CarouselView): void; goTo(i: number): void; step(by: number): void; setTone(i: number): void };
+
+const RATIO = 4.67 / 7; // card width / height
+const GAP = 8; // px between cards at a 900px-tall window
+const RADIUS = 20; // corner radius at a 900px-tall window
+const FRICTION = 3; // how fast a flick slows down
+const SNAP = 9; // how firmly the row settles on a card
+const INTRO = 3; // seconds the opening reveal takes
+const VISIBLE = 6.6; // cards further than this from the centre are skipped
+// Grid view: each card has a fixed spot on a loose 5 x 5 board (column, row), not a tidy table.
+const GRID_DESKTOP = [[1, 3], [3, 0], [0, 2], [4, 3], [2, 0], [1, 1], [3, 2], [2, 4], [4, 1]];
+const GRID_MOBILE = [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2], [0, 4], [2, 4], [1, 4], [1, 5]];
+const GRID_TIME = 1.2; // seconds for the arc to become the board and back
+export const TONES = ["#27272d", "#e8402c", "#2f9e5f", "#ecc53a", "#3b4bdc"]; // colours of the spinning object
+
+const VERT = `#version 300 es
+in vec2 a_uv;
+uniform vec2 u_res;
+uniform float u_d, u_w, u_h, u_pitch, u_top, u_rise;
+uniform float u_grid, u_scale, u_chan, u_mag, u_bend;
+uniform vec4 u_gridRect;
+uniform vec2 u_warp;
+out vec2 v_uv;
+// height of a card at distance d from the centre: full size near the middle, 77% out at the edges
+float S(float d){ float t = clamp((abs(d) - 0.8) / 1.6, 0.0, 1.0); return 1.0 - 0.23 * t * t * (3.0 - 2.0 * t); }
+float ss(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+void main(){
+  v_uv = a_uv;
+  float hw = u_res.x * 0.5;
+  float s = S(u_d); // each card keeps a flat bottom; neighbours step down in height
+  float cx = u_d * u_pitch;
+  float cy = u_top + u_h * S(u_d) * 0.5;
+  // the row is flat in the middle; only the cards near the screen edges tilt in, rise and stretch
+  float th = -0.15 * sign(cx) * ss(0.5, 1.05, abs(cx) / hw);
+  vec2 l = vec2((a_uv.x - 0.5) * u_w, u_top + a_uv.y * u_h * s - cy);
+  vec2 r = vec2(l.x * cos(th) - l.y * sin(th), l.x * sin(th) + l.y * cos(th));
+  float gx = cx + r.x, gy = cy + r.y;
+  float ux = gx / hw;
+  float e = ss(0.5, 1.05, abs(ux));
+  gx += sign(gx) * 0.08 * hw * e * e;
+  float re = ss(0.62, 1.0, abs(ux));
+  gy -= u_rise * re * re;
+  // glitch: speed bends the edge cards and the red / green / blue outlines drift apart, only near the screen edges
+  gx += (u_chan * u_mag + u_bend * sin(a_uv.y * 3.14159)) * e;
+  vec2 list = vec2(hw + gx, gy);
+  // grid view: cards near the screen edge sweep outward (the corner furthest from the middle stretches most);
+  // cards near the middle stay flat. u_warp points away from the screen centre and grows toward the edge.
+  vec2 q = a_uv - 0.5;
+  vec2 wn = u_warp / max(length(u_warp), 0.0001);
+  float f = clamp(dot(q, wn) + 0.5, 0.0, 1.0);
+  vec2 grid = u_gridRect.xy + q * u_gridRect.zw + u_warp * f * f;
+  float g = u_grid;
+  vec2 pos = mix(list, grid, g);
+  vec2 c = mix(vec2(hw + cx, cy), u_gridRect.xy, g);
+  pos = c + (pos - c) * u_scale;
+  gl_Position = vec4(pos.x / u_res.x * 2.0 - 1.0, 1.0 - pos.y / u_res.y * 2.0, 0.0, 1.0);
+}`;
+
+const OBJ_VERT = `#version 300 es
+in vec2 a_uv;
+uniform vec2 u_res, u_c;
+uniform float u_s;
+out vec2 v_p;
+void main(){
+  v_p = a_uv * 2.0 - 1.0;
+  vec2 px = u_c + vec2(v_p.x, -v_p.y) * u_s;
+  gl_Position = vec4(px.x / u_res.x * 2.0 - 1.0, 1.0 - px.y / u_res.y * 2.0, 0.0, 1.0);
+}`;
+
+// A glass cube with rounded edges, ray-marched. Inside it floats an abstract blob that lags behind the shell's spin.
+const OBJ_FRAG = `#version 300 es
+precision highp float;
+in vec2 v_p;
+uniform mat3 u_Rs, u_Ri; // world -> shell, world -> inner shape
+uniform vec3 u_off, u_tone, u_c0, u_c1, u_c2, u_c3;
+uniform float u_alpha;
+out vec4 o;
+
+float sdRBox(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r; }
+float smin(float a, float b, float k){ float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+float capsule(vec3 p, vec3 a, vec3 b, float r){ vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - r; }
+float shellD(vec3 p){ return sdRBox(u_Rs * p, vec3(0.62), 0.22); }
+float innerD(vec3 p){
+  vec3 q = u_Ri * (p - u_off);
+  float d = length(q) - 0.17;
+  d = smin(d, capsule(q, vec3(-0.3, 0.0, 0.0), vec3(0.3, 0.0, 0.0), 0.07), 0.12);
+  d = smin(d, capsule(q, vec3(0.0, -0.28, 0.1), vec3(0.0, 0.28, -0.1), 0.07), 0.12);
+  d = smin(d, capsule(q, vec3(0.1, 0.05, -0.28), vec3(-0.1, -0.05, 0.28), 0.07), 0.12);
+  return d;
+}
+vec3 nrm(vec3 p, bool inner){
+  vec2 e = vec2(0.002, 0.0);
+  if (inner) return normalize(vec3(innerD(p + e.xyy) - innerD(p - e.xyy), innerD(p + e.yxy) - innerD(p - e.yxy), innerD(p + e.yyx) - innerD(p - e.yyx)));
+  return normalize(vec3(shellD(p + e.xyy) - shellD(p - e.xyy), shellD(p + e.yxy) - shellD(p - e.yxy), shellD(p + e.yyx) - shellD(p - e.yyx)));
+}
+// what the glass sees around it: the page's gradient plus a few soft studio lights
+vec3 env(vec3 d){
+  vec3 top = mix(u_c0, u_c1, d.x * 0.5 + 0.5);
+  vec3 bot = mix(u_c2, u_c3, d.x * 0.5 + 0.5);
+  vec3 c = mix(bot, top, d.y * 0.5 + 0.5);
+  c += 0.55 * smoothstep(0.55, 0.9, d.y) * smoothstep(0.9, 0.2, abs(d.x - 0.1));
+  c += 0.45 * smoothstep(0.7, 0.93, d.x) * smoothstep(0.8, 0.2, abs(d.y));
+  c += 0.25 * smoothstep(0.7, 0.95, -d.x);
+  return c;
+}
+void main(){
+  vec3 ro = vec3(0.0, 0.0, -5.5);
+  vec3 rd = normalize(vec3(v_p * 1.3, 0.0) - ro);
+  float t = 3.8, dm = 1e3, d = 1.0;
+  for (int i = 0; i < 56; i++) {
+    d = shellD(ro + rd * t);
+    dm = min(dm, d);
+    if (d < 0.0008 || t > 7.0) break;
+    t += d;
+  }
+  if (d > 0.01) {
+    float a = 1.0 - smoothstep(0.0, 0.018, dm);
+    if (a <= 0.0) discard;
+    o = vec4(vec3(1.0) * a * u_alpha, a * u_alpha);
+    return;
+  }
+  vec3 p = ro + rd * t;
+  vec3 n = nrm(p, false);
+  float fres = 0.04 + 0.8 * pow(1.0 - max(dot(-rd, n), 0.0), 3.0);
+  vec3 refl = env(reflect(rd, n));
+  // through the glass: march the inner blob until the ray reaches it or leaves the shell
+  vec3 rdi = refract(rd, n, 1.0 / 1.5);
+  vec3 q = p - n * 0.004;
+  float ti = 0.0;
+  bool hitInner = false;
+  vec3 ex = q;
+  for (int i = 0; i < 80; i++) {
+    vec3 x = q + rdi * ti;
+    float di = innerD(x);
+    float ds = -shellD(x);
+    ex = x;
+    if (di < 0.002) { hitInner = true; break; }
+    if (ds < 0.002) break;
+    ti += min(di, ds) * 0.7;
+  }
+  vec3 through;
+  if (hitInner) {
+    vec3 ni = nrm(ex, true);
+    vec3 L = normalize(vec3(0.4, 0.7, -0.6));
+    float df = max(dot(ni, L), 0.0);
+    float rim = pow(1.0 - max(dot(ni, -rdi), 0.0), 2.5);
+    through = u_tone * (0.35 + 0.65 * df) + 0.35 * rim * env(reflect(rdi, ni)) + 0.3 * pow(max(dot(reflect(-L, ni), -rdi), 0.0), 24.0);
+  } else {
+    vec3 ne = nrm(ex, false);
+    vec3 ro2 = refract(rdi, -ne, 1.5);
+    if (dot(ro2, ro2) < 0.001) ro2 = reflect(rdi, -ne);
+    through = env(ro2);
+  }
+  float thick = clamp(ti * 0.8, 0.0, 1.0);
+  through *= mix(vec3(1.0), vec3(0.8, 0.93, 0.97), 0.3 + 0.4 * thick);
+  vec3 col = mix(through, refl, fres);
+  col += 0.9 * pow(max(dot(reflect(rd, n), normalize(vec3(-0.4, 0.8, -0.5))), 0.0), 70.0);
+  col += 0.12 * pow(1.0 - max(dot(-rd, n), 0.0), 1.5); // bright glassy edge
+  o = vec4(col * u_alpha, u_alpha);
+}`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+uniform sampler2D u_tex;
+uniform float u_ta, u_ca, u_fw, u_fh, u_r;
+uniform float u_hover, u_alpha, u_seed;
+out vec4 o;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + u_seed) * 43758.5453); }
+vec2 cover(vec2 uv){
+  vec2 c = uv - 0.5;
+  if (u_ta > u_ca) c.x *= u_ca / u_ta; else c.y *= u_ta / u_ca;
+  return c + 0.5;
+}
+void main(){
+  vec2 q = (v_uv - 0.5) * vec2(u_fw, u_fh);
+  vec2 b = vec2(u_fw, u_fh) * 0.5 - u_r;
+  vec2 dd = abs(q) - b;
+  float sd = length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0) - u_r;
+  float a = 1.0 - smoothstep(-0.8, 0.8, sd);
+  if (a <= 0.0) discard;
+  vec2 uv = cover(v_uv);
+  vec3 col = texture(u_tex, uv).rgb;
+  // hover: a blocky mosaic that clears cell by cell, then a soft shade for the caption
+  vec2 cells = vec2(9.0, 13.0);
+  vec2 cell = floor(v_uv * cells);
+  float n = h21(cell);
+  float inside = step(n, u_hover * 1.25 - 0.1);
+  vec3 mosaic = texture(u_tex, cover((cell + 0.5) / cells)).rgb;
+  float showMosaic = (1.0 - inside) * step(0.001, u_hover) * (1.0 - smoothstep(0.85, 1.0, u_hover));
+  col = mix(col, mosaic, showMosaic);
+  col *= 1.0 - 0.28 * u_hover * smoothstep(0.35, 1.0, v_uv.y);
+  o = vec4(col * a * u_alpha, a * u_alpha);
+}`;
+
+const BG_VERT = `#version 300 es
+in vec2 a_uv;
+out vec2 v_uv;
+void main(){ v_uv = a_uv; gl_Position = vec4(a_uv * 2.0 - 1.0, 0.0, 1.0); }`;
+
+const BG_FRAG = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+uniform vec3 u_c0, u_c1, u_c2, u_c3;
+uniform float u_t;
+uniform vec2 u_res;
+out vec4 o;
+void main(){
+  vec2 p = v_uv; p.x *= u_res.x / u_res.y;
+  float asp = u_res.x / u_res.y;
+  vec2 a = vec2(0.25 + 0.2 * sin(u_t * 0.13), 0.75 + 0.15 * cos(u_t * 0.11)) * vec2(asp, 1.0);
+  vec2 b = vec2(0.80 + 0.15 * cos(u_t * 0.09), 0.80 + 0.15 * sin(u_t * 0.14)) * vec2(asp, 1.0);
+  vec2 c = vec2(0.20 + 0.15 * sin(u_t * 0.10 + 2.0), 0.15 + 0.15 * cos(u_t * 0.12)) * vec2(asp, 1.0);
+  vec2 d = vec2(0.75 + 0.2 * cos(u_t * 0.12 + 1.0), 0.20 + 0.15 * sin(u_t * 0.10)) * vec2(asp, 1.0);
+  float wa = 1.0 / pow(0.02 + dot(p - a, p - a), 1.3);
+  float wb = 1.0 / pow(0.02 + dot(p - b, p - b), 1.3);
+  float wc = 1.0 / pow(0.02 + dot(p - c, p - c), 1.3);
+  float wd = 1.0 / pow(0.02 + dot(p - d, p - d), 1.3);
+  vec3 col = (u_c0 * wa + u_c1 * wb + u_c2 * wc + u_c3 * wd) / (wa + wb + wc + wd);
+  float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  col += (g - 0.5) / 160.0; // dither so the soft gradient does not band
+  o = vec4(col, 1.0);
+}`;
+
+const hex = (h: string): [number, number, number] => {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+const mixC = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+const wrap = (x: number, n: number) => x - n * Math.round(x / n);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const easeInOutQuart = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+const ssf = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const S = (d: number) => 1 - 0.23 * ssf(0.8, 2.4, Math.abs(d));
+
+export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carousel {
+  const { items } = opts;
+  const N = items.length;
+  const reduced = !!opts.reducedMotion;
+  // Every card lends four soft colours to the page; the background blends them as the row moves.
+  const palettes: number[][][] = items.map((it) => {
+    const c = it.colors.map(hex);
+    return c.length === 4 ? c : [c[0], c[1], mixC(c[1], [1, 1, 1], 0.3), mixC(c[0], [1, 1, 1], 0.2)];
+  });
+  const canvas = document.createElement("canvas");
+  canvas.className = "tds-gac__canvas";
+  host.appendChild(canvas);
+  const labelLayer = document.createElement("div");
+  labelLayer.className = "tds-gac__labels";
+  host.appendChild(labelLayer);
+  const labels = items.map((it) => {
+    const el = document.createElement("span");
+    el.className = "tds-gac__label";
+    el.textContent = it.label;
+    labelLayer.appendChild(el);
+    return el;
+  });
+
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, depth: true, powerPreference: "high-performance" });
+  if (!gl) {
+    host.classList.add("is-nogl");
+    return { destroy() { canvas.remove(); labelLayer.remove(); }, setView() {}, goTo() {}, step() {}, setTone() {} };
+  }
+
+  const compile = (vs: string, fs: string) => {
+    const mk = (t: number, src: string) => {
+      const s = gl.createShader(t)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const p = gl.createProgram()!;
+    gl.attachShader(p, mk(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+    gl.bindAttribLocation(p, 0, "a_uv");
+    gl.bindAttribLocation(p, 0, "a_pos");
+    gl.bindAttribLocation(p, 1, "a_nrm");
+    gl.linkProgram(p);
+    const loc: Record<string, WebGLUniformLocation | null> = {};
+    return { p, u: (n: string) => (loc[n] ??= gl.getUniformLocation(p, n)) };
+  };
+  const card = compile(VERT, FRAG);
+  const bg = compile(BG_VERT, BG_FRAG);
+  const obj = compile(OBJ_VERT, OBJ_FRAG);
+  // Glass cube physics: the shell spins; the blob inside is on a spring, so it trails, overshoots and sags.
+  const shell = { y: 0.4, x: 0.5, z: 0, vy: 0.6 };
+  const inner = { y: 0.4, x: 0.5, z: 0, vy: 0, vx: 0, vz: 0 };
+  const rotM = (y: number, x: number, z: number) => {
+    const [cy, sy, cx, sx, cz, sz] = [Math.cos(y), Math.sin(y), Math.cos(x), Math.sin(x), Math.cos(z), Math.sin(z)];
+    // Rz * Rx * Ry, row-major (that is also the column-major inverse WebGL expects)
+    return new Float32Array([
+      cz * cy - sz * sx * sy, -sz * cx, cz * sy + sz * sx * cy,
+      sz * cy + cz * sx * sy, cz * cx, sz * sy - cz * sx * cy,
+      -cx * sy, sx, cx * cy,
+    ]);
+  };
+  const innerOff = [0, 0, 0];
+  let tone = 0;
+  const toneCol = hex(TONES[0]);
+  let bgCols: number[][] = [];
+
+  // a 12 x 8 grid of quads per card, so the arc can bend smoothly across a card
+  const SX = 12, SY = 8;
+  const uv: number[] = [];
+  for (let y = 0; y <= SY; y++) for (let x = 0; x <= SX; x++) uv.push(x / SX, y / SY);
+  const idx: number[] = [];
+  for (let y = 0; y < SY; y++) for (let x = 0; x < SX; x++) {
+    const i = y * (SX + 1) + x;
+    idx.push(i, i + 1, i + SX + 1, i + 1, i + SX + 2, i + SX + 1);
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  const quadVao = gl.createVertexArray();
+  gl.bindVertexArray(quadVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  // pictures -> textures (a grey placeholder shows until each one arrives)
+  const tex: WebGLTexture[] = [];
+  const aspect = items.map(() => 0.667);
+  let destroyed = false;
+  items.forEach((it, i) => {
+    const t = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([200, 200, 205, 255]));
+    tex.push(t);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (destroyed) return;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      aspect[i] = img.naturalWidth / img.naturalHeight;
+    };
+    img.src = it.src;
+  });
+  gl.bindTexture(gl.TEXTURE_2D, null);
+
+  // ── state ──
+  let W = 1, H = 1, dpr = 1;
+  let pos = 0, vel = 0, speed = 0; // speed: smoothed motion (drag or glide) that drives the glitch fringe
+  let dragging = false, moved = 0, lastX = 0, lastT = 0, dragVel = 0, downIndex = -1;
+  let view: CarouselView = "list";
+  let target: number | null = null; // a tap or goTo glides the row here
+  let grid = 0; // 0 = arc, 1 = grid (eased)
+  let gFrom = 0, gTo = 0, gT = 1; // the arc <-> board change: where it started, where it is going, how far along
+  const par = { x: 0, y: 0 }; // smoothed pointer position, -1 .. 1, for the board's parallax
+  let active = -1, hover = -1;
+  let pointer = { x: -1, y: -1, inside: false };
+  const hov = new Float32Array(N); // per-card hover amount 0..1
+  const labelH: number[] = [];
+  let introT = reduced ? INTRO + 2 : 0;
+  let raf = 0, last = performance.now(), time = 0;
+  let sizes = { w: 0, h: 0, pitch: 0, top: 0, k: 1, r: 0, rise: 0 };
+
+  const size = () => {
+    const r = host.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, r.width);
+    H = Math.max(1, r.height);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    const k = clamp(H / 900, 0.4, 1.3);
+    let h = clamp(H * 0.444, 200, 520);
+    if (h * RATIO > W * 0.62) h = (W * 0.62) / RATIO; // keep one card comfortably inside a phone screen
+    const w = h * RATIO;
+    sizes = { w, h, pitch: w + GAP * k, top: Math.max(H * 0.2145, 70), k: h / 400, r: RADIUS * k, rise: H * 0.035 };
+  };
+
+  // Grid layout: squarish cards on the loose board. The pointer slides the whole board the other way,
+  // the outer cards a little more than the middle ones.
+  const gridRect = (i: number) => {
+    const mobile = W < 700;
+    const [gx, gy] = (mobile ? GRID_MOBILE : GRID_DESKTOP)[i] ?? [i % 5, Math.floor(i / 5)];
+    const cols = mobile ? 3 : 5, rows = mobile ? 6 : 5;
+    const cw = mobile ? W * 0.27 : Math.min(W * 0.122, H * 0.205);
+    const ch = cw * 1.08;
+    const colP = mobile ? W * 0.34 : W * 0.214;
+    const rowP = mobile ? H * 0.135 : H * 0.183;
+    const dx = gx - (cols - 1) / 2, dy = gy - (rows - 1) / 2;
+    const far = clamp(Math.hypot(dx / ((cols - 1) / 2), dy / ((rows - 1) / 2)) / 1.2, 0, 1);
+    const k = 0.8 + 0.3 * far;
+    return [
+      W / 2 + dx * colP - par.x * W * 0.14 * k,
+      H * 0.5 + dy * rowP - par.y * H * 0.13 * k,
+      cw,
+      ch,
+    ];
+  };
+
+  // The same arc maths as the vertex shader, for labels and hit-testing.
+  const listPoint = (d: number, u: number, v: number) => {
+    const { w, h, pitch, top, rise } = sizes;
+    const hw = W / 2;
+    const sc = S(d);
+    const cx = d * pitch;
+    const cy = top + h * S(d) * 0.5;
+    const th = -0.15 * Math.sign(cx) * ssf(0.5, 1.05, Math.abs(cx) / hw);
+    const lx = (u - 0.5) * w, ly = top + v * h * sc - cy;
+    let gx = cx + lx * Math.cos(th) - ly * Math.sin(th);
+    let gy = cy + lx * Math.sin(th) + ly * Math.cos(th);
+    const ux = Math.abs(gx) / hw;
+    const e = ssf(0.5, 1.05, ux);
+    gx += Math.sign(gx) * 0.08 * hw * e * e;
+    const re = ssf(0.62, 1, ux);
+    gy -= rise * re * re;
+    return [hw + gx, gy];
+  };
+  const point = (i: number, d: number, u: number, v: number) => {
+    const l = listPoint(d, u, v);
+    if (grid <= 0) return l;
+    const g = gridRect(i);
+    return [l[0] + (g[0] + (u - 0.5) * g[2] - l[0]) * grid, l[1] + (g[1] + (v - 0.5) * g[3] - l[1]) * grid];
+  };
+
+  const offsets = (i: number) => {
+    const base = wrap(i - pos, N);
+    // never show the same picture twice at once: only cards within half the loop are drawn
+    return [base - N, base, base + N].filter((d) => Math.abs(d) < Math.min(VISIBLE, N / 2));
+  };
+
+  const inQuad = (px: number, py: number, i: number, d: number) => {
+    const P = [point(i, d, 0, 0), point(i, d, 1, 0), point(i, d, 1, 1), point(i, d, 0, 1)];
+    let sign = 0;
+    for (let a = 0; a < 4; a++) {
+      const p1 = P[a], p2 = P[(a + 1) % 4];
+      const cr = (p2[0] - p1[0]) * (py - p1[1]) - (p2[1] - p1[1]) * (px - p1[0]);
+      if (cr !== 0) {
+        if (sign === 0) sign = Math.sign(cr);
+        else if (Math.sign(cr) !== sign) return false;
+      }
+    }
+    return true;
+  };
+  // Which card is under a point (nearest the centre wins when cards overlap).
+  const hit = (px: number, py: number) => {
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < N; i++)
+      for (const d of offsets(i)) if (Math.abs(d) < bestD && inQuad(px, py, i, d)) { best = i; bestD = Math.abs(d); }
+    return best;
+  };
+
+  // ── drawing ──
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+    introT += dt;
+
+    // motion
+    if (!dragging && target !== null) {
+      pos += (target - pos) * (1 - Math.exp(-7 * dt));
+      vel = 0;
+      if (Math.abs(target - pos) < 0.002) { pos = target; target = null; }
+    } else if (!dragging) {
+      const wSnap = 1 - clamp((Math.abs(vel) - 0.3) / 0.9, 0, 1);
+      pos += vel * dt;
+      vel *= Math.exp(-FRICTION * dt);
+      pos += (Math.round(pos + vel * 0.15) - pos) * (1 - Math.exp(-SNAP * dt)) * wSnap;
+      if (Math.abs(vel) < 0.002) vel = 0;
+    }
+    if (dragging) dragVel *= Math.exp(-6 * dt);
+    speed += ((dragging ? dragVel : vel) - speed) * (1 - Math.exp(-14 * dt));
+    // arc <-> board: 1.2 s, ease out quint, in both directions
+    const gTarget = view === "grid" ? 1 : 0;
+    if (gTarget !== gTo) { gFrom = grid; gTo = gTarget; gT = 0; }
+    gT = Math.min(1, gT + dt / (reduced ? 0.01 : GRID_TIME));
+    grid = gFrom + (gTo - gFrom) * (1 - (1 - gT) ** 5);
+    const pt = pointer.inside && !reduced ? { x: (pointer.x / W) * 2 - 1, y: (pointer.y / H) * 2 - 1 } : { x: 0, y: 0 };
+    par.x += (pt.x - par.x) * (1 - Math.exp(-5 * dt));
+    par.y += (pt.y - par.y) * (1 - Math.exp(-5 * dt));
+
+    const nowActive = ((Math.round(pos) % N) + N) % N;
+    if (nowActive !== active) { active = nowActive; opts.onActive?.(active); }
+    opts.onProgress?.((((pos % N) + N) % N) / N);
+
+    // hover under the pointer (not while dragging)
+    const h = pointer.inside && !dragging && Math.abs(vel) < 2 ? hit(pointer.x, pointer.y) : -1;
+    if (h !== hover) { hover = h; opts.onHover?.(h < 0 ? null : h); }
+    for (let i = 0; i < N; i++) hov[i] += ((i === hover ? 1 : 0) - hov[i]) * (1 - Math.exp(-(i === hover ? 6 : 9) * dt));
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.disable(gl.BLEND);
+    // background: blend the colours of the cards on either side of the centre
+    const f = Math.floor(pos), t = pos - f;
+    const A = palettes[((f % N) + N) % N], B = palettes[(((f + 1) % N) + N) % N];
+    const ease = t * t * (3 - 2 * t);
+    bgCols = A.map((c, q) => mixC(c, B[q], ease));
+    const [c0, c1, c2, c3] = bgCols;
+    gl.useProgram(bg.p);
+    gl.bindVertexArray(quadVao);
+    gl.uniform3fv(bg.u("u_c0"), c0); gl.uniform3fv(bg.u("u_c1"), c1);
+    gl.uniform3fv(bg.u("u_c2"), c2); gl.uniform3fv(bg.u("u_c3"), c3);
+    gl.uniform1f(bg.u("u_t"), reduced ? 0 : time);
+    gl.uniform2f(bg.u("u_res"), W, H);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // cards, far to near
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(card.p);
+    gl.bindVertexArray(vao);
+    const { w, h: ch, pitch, top, k, r } = sizes;
+    gl.uniform2f(card.u("u_res"), W, H);
+    gl.uniform1f(card.u("u_w"), w); gl.uniform1f(card.u("u_h"), ch);
+    gl.uniform1f(card.u("u_pitch"), pitch); gl.uniform1f(card.u("u_top"), top);
+    gl.uniform1f(card.u("u_rise"), sizes.rise); gl.uniform1f(card.u("u_r"), r);
+    gl.uniform1f(card.u("u_grid"), grid);
+    const order: { i: number; d: number }[] = [];
+    for (let i = 0; i < N; i++) for (const d of offsets(i)) order.push({ i, d });
+    order.sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
+    const show = new Array<boolean>(N).fill(false);
+    for (const { i, d } of order) {
+      // opening reveal: cards grow from half size and fade in, centre first
+      const delay = Math.min(Math.abs(d), 6) * 0.12 + (i === active ? 0 : 0.05);
+      const p = easeInOutQuart(clamp((introT - delay) / (INTRO - 1.2), 0, 1));
+      const g = gridRect(i);
+      gl.uniform1f(card.u("u_d"), d);
+      gl.uniform1f(card.u("u_scale"), 0.5 + 0.5 * p);
+      gl.uniform1f(card.u("u_alpha"), p);
+      gl.uniform4f(card.u("u_gridRect"), g[0], g[1], g[2], g[3]);
+      // bend grows from nothing in the middle to a lot at the screen edge
+      const gnx = (g[0] - W / 2) / (W / 2), gny = (g[1] - H / 2) / (H / 2);
+      const edgeBend = ssf(0.3, 1.05, Math.hypot(gnx, gny * 0.8)) * 120 * (W / 1440);
+      const gl2 = Math.hypot(gnx, gny) || 1;
+      gl.uniform2f(card.u("u_warp"), (gnx / gl2) * edgeBend, (gny / gl2) * edgeBend);
+      gl.uniform1f(card.u("u_ta"), aspect[i]);
+      gl.uniform1f(card.u("u_hover"), hov[i]);
+      gl.uniform1f(card.u("u_seed"), i * 7.31);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+      gl.uniform1i(card.u("u_tex"), 0);
+      // in grid view the picture is drawn at the grid size, so crop and corner radius follow it
+      const fw = w + (g[2] - w) * grid, fh = ch + (g[3] - ch) * grid;
+      gl.uniform1f(card.u("u_fw"), fw);
+      gl.uniform1f(card.u("u_fh"), fh);
+      gl.uniform1f(card.u("u_ca"), fw / fh);
+      // Glitch fringe: only on the cards near the screen edges. A slight split at rest, wider while moving.
+      const edgeCard = Math.abs(d * pitch) / (W / 2);
+      const live = (1 - grid) * Math.min(Math.abs(speed) / 6, 1);
+      const mag = (2 + 9 * live) * k * (1 - grid);
+      gl.uniform1f(card.u("u_bend"), clamp(speed, -10, 10) * 2 * k * (1 - grid));
+      gl.uniform1f(card.u("u_mag"), mag);
+      if (edgeCard > 0.38 && mag > 0.3) {
+        const passes: [boolean, boolean, boolean, number][] = [[true, false, false, 1], [false, true, false, 0], [false, false, true, -1]];
+        for (const [r2, g2, b2, m] of passes) {
+          gl.colorMask(r2, g2, b2, false);
+          gl.uniform1f(card.u("u_chan"), m);
+          gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+        }
+        gl.colorMask(true, true, true, true);
+      } else {
+        gl.uniform1f(card.u("u_chan"), 0);
+        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+      }
+      show[i] = true;
+      // label: tilts with the card's top-left corner in the arc; stands upright beside the card on the board
+      const el = labels[i];
+      const fr = ssf(0.5, 1.05, edgeCard) * (1 - grid) * (1.2 + live * 3) * k;
+      el.style.textShadow = fr > 0.2 ? `${fr}px 0 rgba(255,40,90,.75), ${-fr}px 0 rgba(0,190,255,.75)` : "none";
+      if (grid < 0.5) {
+        const c = point(i, d, 0, 0);
+        const c2 = point(i, d, 1, 0);
+        const ang = Math.atan2(c2[1] - c[1], c2[0] - c[0]);
+        el.style.transformOrigin = "0 100%";
+        el.style.maxWidth = `${Math.max(40, w)}px`;
+        el.style.opacity = String(p * (1 - grid * 2));
+        el.style.transform = `translate3d(${c[0]}px, ${c[1] - 6}px, 0) translateY(-100%) rotate(${ang}rad)`;
+      } else {
+        const lh = (labelH[i] ||= el.offsetHeight || 14);
+        const flip = g[0] > W * 0.78; // too near the right edge: the label goes on the card's left
+        const bx = flip ? g[0] - g[2] / 2 - 8 - lh : g[0] + g[2] / 2 + 8;
+        el.style.transformOrigin = "0 0";
+        el.style.maxWidth = `${Math.max(40, g[3])}px`;
+        el.style.opacity = String(p * (grid * 2 - 1));
+        el.style.transform = `translate3d(${bx}px, ${g[1] + g[3] / 2}px, 0) rotate(-90deg)`;
+      }
+      el.style.pointerEvents = "none";
+    }
+    labels.forEach((el, i) => { if (!show[i]) el.style.opacity = "0"; });
+
+    // the glass cube under the middle of the row
+    for (let q = 0; q < 3; q++) toneCol[q] += (hex(TONES[tone])[q] - toneCol[q]) * (1 - Math.exp(-6 * dt));
+    if (!reduced) {
+      // the shell spins faster while the row moves; the blob follows it on a spring
+      const sy = 0.6 + Math.abs(speed) * 0.35;
+      shell.vy += (sy - shell.vy) * (1 - Math.exp(-2 * dt));
+      shell.y += shell.vy * dt;
+      shell.x = 0.5 + Math.sin(time * 0.35) * 0.35;
+      shell.z = Math.sin(time * 0.27) * 0.25;
+      const step = (a: number, v: number, target: number) => {
+        const nv = v + (28 * (target - a) - 3.2 * v) * dt;
+        return { a: a + nv * dt, v: nv };
+      };
+      const sy2 = step(inner.y, inner.vy, shell.y);
+      const sx2 = step(inner.x, inner.vx, shell.x);
+      const sz2 = step(inner.z, inner.vz, shell.z);
+      inner.y = sy2.a; inner.vy = sy2.v;
+      inner.x = sx2.a; inner.vx = sx2.v;
+      inner.z = sz2.a; inner.vz = sz2.v;
+      innerOff[0] = clamp((shell.y - inner.y) * 0.5, -0.16, 0.16);
+      innerOff[1] = -0.05 + clamp((shell.x - inner.x) * 0.4, -0.14, 0.14);
+    }
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(obj.p);
+    gl.bindVertexArray(quadVao);
+    gl.uniform2f(obj.u("u_res"), W, H);
+    gl.uniform2f(obj.u("u_c"), W / 2, H * (0.765 + (0.5 - 0.765) * grid));
+    gl.uniform1f(obj.u("u_s"), H * (0.09 + 0.015 * grid));
+    gl.uniformMatrix3fv(obj.u("u_Rs"), false, rotM(shell.y, shell.x, shell.z));
+    gl.uniformMatrix3fv(obj.u("u_Ri"), false, rotM(inner.y, inner.x, inner.z));
+    gl.uniform3fv(obj.u("u_off"), innerOff);
+    gl.uniform3fv(obj.u("u_tone"), toneCol);
+    gl.uniform3fv(obj.u("u_c0"), bgCols[0] ?? c0); gl.uniform3fv(obj.u("u_c1"), bgCols[1] ?? c1);
+    gl.uniform3fv(obj.u("u_c2"), bgCols[2] ?? c2); gl.uniform3fv(obj.u("u_c3"), bgCols[3] ?? c3);
+    gl.uniform1f(obj.u("u_alpha"), easeInOutQuart(clamp((introT - 0.8) / 1.6, 0, 1)));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+
+  // ── input ──
+  const rect = () => canvas.getBoundingClientRect();
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const r = rect();
+    pointer = { x: e.clientX - r.left, y: e.clientY - r.top, inside: true };
+    dragging = true; target = null; moved = 0; lastX = e.clientX; lastT = performance.now(); dragVel = 0; vel = 0;
+    downIndex = hit(pointer.x, pointer.y);
+    host.setPointerCapture(e.pointerId);
+    host.classList.add("is-dragging");
+  };
+  const onMove = (e: PointerEvent) => {
+    const r = rect();
+    pointer = { x: e.clientX - r.left, y: e.clientY - r.top, inside: true };
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const now = performance.now();
+    moved += Math.abs(dx);
+    if (view === "list" && moved > 6) {
+      pos -= dx / sizes.pitch;
+      const inst = (-dx / sizes.pitch) / Math.max((now - lastT) / 1000, 0.008);
+      dragVel += (inst - dragVel) * 0.35;
+    }
+    lastX = e.clientX; lastT = now;
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    host.classList.remove("is-dragging");
+    if (host.hasPointerCapture(e.pointerId)) host.releasePointerCapture(e.pointerId);
+    if (moved <= 6) {
+      // a tap: the centred card opens, any other glides to the centre, a grid card opens the list there
+      const i = downIndex;
+      if (i < 0) return;
+      const isCentre = i === ((Math.round(pos) % N) + N) % N;
+      if (view === "grid") { setView("list"); opts.onView?.("list"); target = pos + wrap(i - pos, N); }
+      else if (isCentre) opts.onOpen?.(i);
+      else target = pos + wrap(i - pos, N);
+    } else {
+      vel = clamp(performance.now() - lastT > 90 ? 0 : dragVel, -14, 14);
+    }
+  };
+  const onLeave = () => { pointer.inside = false; };
+  const onWheel = (e: WheelEvent) => {
+    if (view !== "list") return;
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    target = null;
+    vel = clamp(vel + d * 0.012, -12, 12);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "Enter" && active >= 0) opts.onOpen?.(active);
+    else return;
+    e.preventDefault();
+  };
+  function step(by: number) { target = Math.round(pos) + by; }
+  function setView(v: CarouselView) { view = v; if (v === "grid") { vel = 0; target = null; } }
+
+  host.addEventListener("pointerdown", onDown);
+  host.addEventListener("pointermove", onMove);
+  host.addEventListener("pointerup", onUp);
+  host.addEventListener("pointercancel", onUp);
+  host.addEventListener("pointerleave", onLeave);
+  host.addEventListener("wheel", onWheel, { passive: false });
+  host.addEventListener("keydown", onKey);
+  const ro = new ResizeObserver(size);
+  ro.observe(host);
+  size();
+  raf = requestAnimationFrame(frame);
+
+  return {
+    destroy() {
+      destroyed = true;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      host.removeEventListener("pointerdown", onDown);
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerup", onUp);
+      host.removeEventListener("pointercancel", onUp);
+      host.removeEventListener("pointerleave", onLeave);
+      host.removeEventListener("wheel", onWheel);
+      host.removeEventListener("keydown", onKey);
+      tex.forEach((t) => gl.deleteTexture(t));
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
+      labelLayer.remove();
+    },
+    setView,
+    setTone(i) { tone = clamp(i, 0, TONES.length - 1); },
+    goTo(i) { target = pos + wrap(i - pos, N); },
+    step,
+  };
+}
+```
+
+### `components/tds/gradient-arc-carousel/GradientArcCarousel.tsx`
+```tsx
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createCarousel, type Carousel, type CarouselItem, type CarouselView } from "./engine";
+import "./gradient-arc-carousel.css";
+
+export type { CarouselItem };
+
+const reducedQuery = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (cb: () => void) => {
+  const m = window.matchMedia(reducedQuery);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+
+const TONE_NAMES = ["BLACK", "RED", "GREEN", "YELLOW", "BLUE"];
+
+export function GradientArcCarousel({ items, brand = "TDS.EXP", onOpen }: { items: CarouselItem[]; brand?: string; onOpen?: (index: number) => void }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const engine = useRef<Carousel | null>(null);
+  const tick = useRef<HTMLSpanElement>(null);
+  const openRef = useRef(onOpen);
+  const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => false);
+  const [active, setActive] = useState(0);
+  const [hover, setHover] = useState<number | null>(null);
+  const [view, setView] = useState<CarouselView>("list");
+  const [tone, setTone] = useState(0);
+
+  useEffect(() => {
+    openRef.current = onOpen;
+  }, [onOpen]);
+
+  useEffect(() => {
+    const host = stage.current;
+    if (!host) return;
+    const c = createCarousel(host, {
+      items,
+      reducedMotion: reduced,
+      onActive: setActive,
+      onHover: setHover,
+      onView: setView,
+      onOpen: (i) => openRef.current?.(i),
+      onProgress: (f) => {
+        if (tick.current) tick.current.style.left = `${f * 100}%`;
+      },
+    });
+    engine.current = c;
+    return () => {
+      c.destroy();
+      engine.current = null;
+    };
+  }, [items, reduced]);
+
+  const pick = (v: CarouselView) => {
+    setView(v);
+    engine.current?.setView(v);
+  };
+  const pickTone = (i: number) => {
+    setTone(i);
+    engine.current?.setTone(i);
+  };
+  const shown = items[hover ?? active];
+
+  return (
+    <div className="tds-gac" data-view={view}>
+      <div ref={stage} className="tds-gac__stage" tabIndex={0} role="group" aria-roledescription="carousel" aria-label="Experiments. Drag, scroll or use the arrow keys." />
+      <header className="tds-gac__head">
+        <span className="tds-gac__brand">{brand}</span>
+        <div className="tds-gac__toggle" role="group" aria-label="View">
+          <button type="button" aria-pressed={view === "list"} onClick={() => pick("list")}>LIST</button>
+          <span aria-hidden>/</span>
+          <button type="button" aria-pressed={view === "grid"} onClick={() => pick("grid")}>GRID</button>
+        </div>
+        <svg className="tds-gac__mark" viewBox="0 0 40 52" aria-hidden>
+          <circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M20 2v36M6 20h28" stroke="currentColor" strokeWidth="1.2" />
+          <text x="20" y="50" textAnchor="middle" fontSize="9" fill="currentColor" letterSpacing="1">TDS</text>
+        </svg>
+        <span className="tds-gac__about">ABOUT</span>
+        <span className="tds-gac__talk">LET&apos;S TALK</span>
+      </header>
+      <h2 className="tds-gac__title" key={shown.title} aria-hidden={view === "grid"}>{shown.title}</h2>
+      <span className="tds-gac__progress" aria-hidden>
+        <span ref={tick} className="tds-gac__tick" />
+      </span>
+      <footer className="tds-gac__foot">
+        <span className="tds-gac__hub">THE DESIGN STACK</span>
+        <span className="tds-gac__object" aria-live="polite"><i aria-hidden>↓</i>CROSS</span>
+        <span className="tds-gac__year">©2026</span>
+      </footer>
+      <ul className="tds-gac__tones" aria-label="Object colour">
+        {TONE_NAMES.map((n, i) => (
+          <li key={n}>
+            <button type="button" aria-pressed={tone === i} onClick={() => pickTone(i)}>
+              <i aria-hidden>{tone === i ? "→" : ""}</i>{n}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+### `components/tds/gradient-arc-carousel/gradient-arc-carousel.css`
+```css
+.tds-gac {
+  --tds-gac-ink: #1d1b26;
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #dcd3ef;
+  color: var(--tds-gac-ink);
+  font-family: var(--tds-mono, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
+  font-size: clamp(10px, 0.65vw, 14px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tds-gac__stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.tds-gac__stage.is-dragging {
+  cursor: grabbing;
+}
+.tds-gac__stage:focus-visible {
+  outline: 1px solid var(--tds-gac-ink);
+  outline-offset: -4px;
+}
+.tds-gac__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.tds-gac__labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tds-gac__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  color: rgba(29, 27, 38, 0.62);
+  will-change: transform, opacity;
+}
+.tds-gac__head,
+.tds-gac__foot,
+.tds-gac__tones,
+.tds-gac__title,
+.tds-gac__progress {
+  pointer-events: none;
+}
+.tds-gac__head > *,
+.tds-gac__foot > * {
+  position: absolute;
+  white-space: nowrap;
+}
+/* Columns follow the reference: a centred block 29vw to 71vw. */
+.tds-gac__brand { top: 1.6vh; left: 31.4vw; }
+.tds-gac__talk { top: 1.6vh; right: 29vw; }
+.tds-gac__toggle { top: 4.2vh; left: 37.8vw; display: flex; gap: 6px; pointer-events: auto; }
+.tds-gac__about { top: 4.2vh; left: 62vw; }
+.tds-gac__mark { top: 0.6vh; left: 50%; width: 30px; height: auto; transform: translateX(-50%); }
+.tds-gac__toggle button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+.tds-gac__toggle button[aria-pressed="true"],
+.tds-gac__toggle button:hover {
+  opacity: 1;
+}
+.tds-gac__toggle button:focus-visible,
+.tds-gac__tones button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+.tds-gac__title {
+  position: absolute;
+  left: 29.1vw;
+  bottom: 8.6vh;
+  margin: 0;
+  max-width: 42vw;
+  font: inherit;
+  font-size: clamp(30px, 3.5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  animation: tds-gac-in 0.5s steps(8) both;
+}
+.tds-gac[data-view="grid"] .tds-gac__title,
+.tds-gac[data-view="grid"] .tds-gac__progress {
+  display: none;
+}
+@keyframes tds-gac-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.tds-gac__progress {
+  position: absolute;
+  right: 29vw;
+  bottom: 10.4vh;
+  width: 13.9vw;
+  height: 1px;
+  background: currentColor;
+}
+.tds-gac__tick {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: currentColor;
+}
+.tds-gac__foot { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+.tds-gac__hub { bottom: 1.4vh; left: 29vw; }
+.tds-gac__year { bottom: 1.4vh; right: 29vw; }
+.tds-gac__object { bottom: 1.4vh; left: 50%; transform: translateX(-50%); }
+.tds-gac__object i {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6em;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 9px;
+}
+.tds-gac__tones {
+  position: absolute;
+  right: 1vw;
+  bottom: 1.2vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: right;
+  line-height: 1.12;
+}
+.tds-gac__tones button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.55;
+}
+.tds-gac__tones button[aria-pressed="true"],
+.tds-gac__tones button:hover {
+  opacity: 1;
+}
+.tds-gac__tones i {
+  display: inline-block;
+  width: 1.4em;
+  font-style: normal;
+}
+.tds-gac.is-nogl::after {
+  content: "WebGL isn't available in this browser.";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 900px) {
+  .tds-gac__brand { left: 16px; }
+  .tds-gac__talk { right: 16px; }
+  .tds-gac__toggle { left: 16px; }
+  .tds-gac__about { left: auto; right: 16px; }
+  .tds-gac__title { left: 16px; bottom: 9vh; font-size: 9vw; max-width: calc(100vw - 32px); }
+  .tds-gac__progress { right: 16px; width: 28vw; bottom: 14vh; }
+  .tds-gac__hub { left: 16px; }
+  .tds-gac__year { right: auto; left: 16px; bottom: 4.4vh; }
+  .tds-gac__tones { right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tds-gac__title {
+    animation: none;
+  }
+}
+```
+
+### `components/tds/gradient-arc-carousel/Demo.tsx`
+```tsx
+import { GradientArcCarousel, type CarouselItem } from "./GradientArcCarousel";
+
+const A = "https://thedesignstack.co.in/demo-assets/gradient-arc-carousel";
+
+// Defined outside the component so the list is the same object on every render.
+const ITEMS: CarouselItem[] = [
+  { src: `${A}/mist-valley.webp`, label: "EXP.01 / MIST", title: "Mist Valley", colors: ["#f4c6dc", "#d4c4f6", "#f9dcc8", "#c8e6f8"] },
+  { src: `${A}/facade-curve.webp`, label: "EXP.02 / CURVE", title: "Facade Curve", colors: ["#b9e6ee", "#a9c7f5", "#c9f0d8", "#d6ccf8"] },
+  { src: `${A}/dunes-cloud.webp`, label: "EXP.03 / DUNES", title: "Dunes & Cloud", colors: ["#f8d3bd", "#f6b8c8", "#fde7b8", "#cfc3f3"] },
+  { src: `${A}/podium-set.webp`, label: "EXP.04 / PODIUM", title: "Podium Set", colors: ["#d9c6f6", "#aed0f6", "#f7c6e2", "#c3eddc"] },
+  { src: `${A}/hall-gong.webp`, label: "EXP.05 / HALL", title: "Gong Hall", colors: ["#f8c1bd", "#fbdba8", "#f3b5d0", "#fff0c2"] },
+  { src: `${A}/sphere-sky.webp`, label: "EXP.06 / SPHERE", title: "Sphere Sky", colors: ["#a8d2f7", "#c8bdf6", "#9fe0e3", "#e6c9f5"] },
+  { src: `${A}/escalator.webp`, label: "EXP.07 / FLOW", title: "Escalator", colors: ["#a6e8d4", "#8ed4ea", "#d0f0b6", "#b6c9f5"] },
+  { src: `${A}/brass-lamp.webp`, label: "EXP.08 / BRASS", title: "Brass Lamp", colors: ["#f9e2a6", "#f6c3a4", "#f1d4e6", "#e9eeb0"] },
+  { src: `${A}/wanderlust-poster.webp`, label: "EXP.09 / VISTA", title: "Wanderlust Poster", colors: ["#e6e7b0", "#b7e2c4", "#f4d9b0", "#c7d8f4"] },
+];
+
+export function GradientArcCarouselDemo() {
+  return <GradientArcCarousel items={ITEMS} />;
+}
+```
+
+## Customize
+- **Colours:** the page text colour is `--tds-gac-ink` at the top of `.tds-gac`. Each card's four background colours are its `colors`. The glass cube's blob colours are `TONES` at the top of `engine.ts`.
+- **Size of the cards:** the 44.4% height, 4.67 : 7 shape and 8px gap are `RATIO`, `GAP` and the `sizes` line in `engine.ts`.
+- **Speed:** `FRICTION` (how fast a flick slows), `SNAP` (how firmly it settles), `INTRO` (the opening, in seconds) and `GRID_TIME` (the LIST / GRID change).
+- **Glitch strength:** in the draw loop, the number `9` in `(2 + 9 * live)` is how far the colour outlines spread while moving; `2` is the amount at rest.
+- **Grid spots:** `GRID_DESKTOP` and `GRID_MOBILE` are each card's column and row on the board.
+- **Text:** the brand, ABOUT, LET'S TALK, the hub name and the year are plain text in `GradientArcCarousel.tsx`.
+
+## Check it works
+- On load the cards grow in one after another over a soft pink, lilac and blue gradient, with the glass cube fading in under the middle. The row is flat in the middle; only the outer cards tilt and show red, green and blue outlines.
+- Drag, flick, wheel and arrow keys all move the row, which loops forever and settles on a card. The gradient changes colour card by card.
+- Hover a card: it dissolves through a pixel mosaic and its name types in at the bottom left.
+- The glass cube turns slowly with the blob inside lagging behind it. Pressing a colour name recolours the blob.
+- Press GRID: the cards fly into a scattered board, the cursor slides it the other way, and the cards near the edges bend outward while the ones in the middle stay flat. Press LIST to go back.
+- On a phone: drag and flick work, and the board is a 3-column scatter.
+- With "Reduce motion" on: no opening animation or drifting, and the views change almost instantly.
