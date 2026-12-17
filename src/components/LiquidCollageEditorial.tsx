@@ -276,18 +276,18 @@ export function LiquidCollageEditorial({
 
       <div className="max-w-[1140px] mx-auto">
         {/* Whisper-Thin Single-Line Editorial Top Strip */}
-        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#0B1B3B]/10">
-          <div className="flex items-center gap-3 text-[11px] text-[#6A6762] tracking-wide">
-            <span className="tabular-nums text-[#0B1B3B] font-medium" dir="ltr">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#0B1B3B]/10">
+          <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] text-[#6A6762] tracking-wide min-w-0">
+            <span className="tabular-nums text-[#0B1B3B] font-medium shrink-0" dir="ltr">
               {active.issue}
             </span>
             <span className="opacity-40">&middot;</span>
             <span className="hidden sm:inline">ثلاث مجموعات، تفصيل واحد متقن</span>
             <span className="hidden sm:inline opacity-40">&middot;</span>
-            <span className="text-[#0B1B3B] font-medium">{active.kicker}</span>
+            <span className="text-[#0B1B3B] font-medium truncate">{active.kicker}</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => switchChapter((activeIdx + 1) % total, 1)}
@@ -302,33 +302,43 @@ export function LiquidCollageEditorial({
                 switchChapter((activeIdx - 1 + total) % total, -1)
               }
               aria-label="المجموعة السابقة"
-              className="w-8 h-8 rounded-full border border-[#0B1B3B]/18 flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B] hover:text-[#F5F3EF] transition-colors cursor-pointer"
+              className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-[#0B1B3B]/18 flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B] hover:text-[#F5F3EF] transition-colors cursor-pointer"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => switchChapter((activeIdx + 1) % total, 1)}
               aria-label="المجموعة التالية"
-              className="w-8 h-8 rounded-full border border-[#0B1B3B]/18 flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B] hover:text-[#F5F3EF] transition-colors cursor-pointer"
+              className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-[#0B1B3B]/18 flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B] hover:text-[#F5F3EF] transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Overlapping 3-Frame Editorial Museum Spread — Calibrated to Fit One Clean Viewport */}
+        {/* Mobile-only Chapter Display Title (Desktop renders monumental straddling titles inside the spread) */}
+        <div className="md:hidden mt-5 flex items-baseline justify-between gap-3">
+          <h2 className="font-serif text-3xl font-bold text-[#0B1B3B] leading-[1.3]">
+            {active.monumentalTitle}
+          </h2>
+          <span className="text-[11px] uppercase tracking-[0.22em] text-[#0B1B3B]/55 font-medium shrink-0" dir="ltr">
+            {active.verticalAccent}
+          </span>
+        </div>
+
+        {/* Overlapping 3-Frame Editorial Museum Spread (Compact 1+2 Bento Grid on Mobile, Identical Museum Spread on Desktop) */}
         <div
-          className="relative mt-8 sm:mt-10 md:h-[520px] lg:h-[585px] flex flex-col md:block gap-6"
+          className="relative mt-5 sm:mt-8 md:mt-10 md:h-[520px] lg:h-[585px] grid grid-cols-2 md:block gap-3 md:gap-6"
           style={{ filter: `url(#${filterId})` }}
         >
-          {/* Frame 1 (Right Tall Primary Editorial Plate — Full Height) */}
+          {/* Frame 1 (Right Tall Primary Editorial Plate — Full Height on Desktop, Bottom-Right Tile on Mobile) */}
           <div
             ref={primaryFrameRef}
             onClick={() =>
               onNavigate({ type: 'category', slug: active.categorySlug })
             }
-            className="relative md:absolute md:top-0 md:right-[6.5%] md:w-[36.5%] aspect-[3/4.2] md:aspect-auto md:h-[94%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
+            className="order-2 md:order-none relative md:absolute md:top-0 md:right-[6.5%] md:w-[36.5%] aspect-[3/3.9] md:aspect-auto md:h-[94%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
           >
             <EditorialImage
               src={active.primaryPhoto}
@@ -358,13 +368,13 @@ export function LiquidCollageEditorial({
             </div>
           </div>
 
-          {/* Frame 2 (Center Pure-White Gallery-Matted Plate Overlapping Both Outer Frames) */}
+          {/* Frame 2 (Center Pure-White Gallery-Matted Plate — Hero Top Card on Mobile, Overlapping Center on Desktop) */}
           <div
             ref={centerFrameRef}
             onClick={() =>
               onNavigate({ type: 'category', slug: active.categorySlug })
             }
-            className="relative md:absolute md:top-[14%] md:left-1/2 md:-translate-x-1/2 md:w-[31.5%] aspect-[3/3.8] md:aspect-auto md:h-[78%] z-20 bg-white p-3.5 sm:p-4 lg:p-5 shadow-[0_24px_60px_rgba(11,27,59,0.11)] cursor-pointer group will-change-transform"
+            className="order-1 col-span-2 md:order-none md:col-span-1 relative md:absolute md:top-[14%] md:left-1/2 md:-translate-x-1/2 md:w-[31.5%] aspect-[4/4.2] md:aspect-auto md:h-[78%] z-20 bg-white p-2.5 sm:p-4 lg:p-5 shadow-[0_24px_60px_rgba(11,27,59,0.11)] cursor-pointer group will-change-transform"
           >
             <div className="relative w-full h-full bg-[#ECE8E0] overflow-hidden">
               <EditorialImage
@@ -377,13 +387,13 @@ export function LiquidCollageEditorial({
             </div>
           </div>
 
-          {/* Frame 3 (Left Offset Warm Editorial Plate) */}
+          {/* Frame 3 (Left Offset Warm Editorial Plate — Bottom-Left Tile on Mobile, Left Plate on Desktop) */}
           <div
             ref={secondaryFrameRef}
             onClick={() =>
               onNavigate({ type: 'category', slug: active.categorySlug })
             }
-            className="relative md:absolute md:top-[9%] md:left-[6%] md:w-[31%] aspect-[3/3.9] md:aspect-auto md:h-[77%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
+            className="order-3 md:order-none relative md:absolute md:top-[9%] md:left-[6%] md:w-[31%] aspect-[3/3.9] md:aspect-auto md:h-[77%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
           >
             <EditorialImage
               src={active.secondaryPhoto}

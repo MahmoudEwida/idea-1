@@ -21,16 +21,16 @@ export function FabricExplorer({ onNavigate }: FabricExplorerProps) {
     <section
       id="fabrics"
       aria-label="مكتبة أقمشة عذبة"
-      className="relative z-10 w-full bg-transparent pt-28 pb-24 sm:pt-32 sm:pb-32 lg:pt-36 lg:pb-36 px-6 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
+      className="relative z-10 w-full bg-transparent pt-20 pb-16 sm:pt-32 sm:pb-32 lg:pt-36 lg:pb-36 px-5 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-16 items-center">
         {/* Right Column (RTL Start): Headline, 3x2 Circular Fabric Swatches & Description */}
         <div className="lg:col-span-5 flex flex-col justify-between">
           <div>
-            <p className="text-xs text-[#6A6762] mb-3">
+            <p className="text-xs text-[#6A6762] mb-2.5 sm:mb-3">
               مكتبة أقمشة عذبة المختارة
             </p>
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.3rem] leading-[1.42] text-[#0B1B3B] font-bold">
+            <h2 className="font-serif text-3xl sm:text-5xl lg:text-[3.3rem] leading-[1.42] text-[#0B1B3B] font-bold">
               اختاري القماش
               <br />
               <span className="font-normal text-[#1E335C]">قبل القصّة.</span>
@@ -38,11 +38,11 @@ export function FabricExplorer({ onNavigate }: FabricExplorerProps) {
           </div>
 
           {/* 3x2 Circular Swatch Grid */}
-          <div className="mt-10">
+          <div className="mt-8 sm:mt-10">
             <div
               role="radiogroup"
               aria-label="اختيار خامة العباية"
-              className="grid grid-cols-3 gap-x-6 gap-y-6 max-w-sm"
+              className="grid grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-5 sm:gap-y-6 max-w-sm"
             >
               {ATHBAH_FABRICS.map((swatch) => {
                 const isSelected = swatch.id === activeFabric.id;
@@ -151,7 +151,7 @@ export function FabricExplorer({ onNavigate }: FabricExplorerProps) {
 
         {/* Left Column (RTL End): Architectural Arch/Dome Preview */}
         <div className="lg:col-span-7 flex justify-center">
-          <div className="relative w-full max-w-[520px] aspect-[4/4.65] rounded-t-[999px] overflow-hidden bg-[#ECE9E3] select-none shadow-[0_24px_70px_rgba(11,27,59,0.1)] border border-[#0B1B3B]/10">
+          <div className="relative w-full max-w-[340px] sm:max-w-[520px] aspect-[4/4.65] rounded-t-[999px] overflow-hidden bg-[#ECE9E3] select-none shadow-[0_24px_70px_rgba(11,27,59,0.1)] border border-[#0B1B3B]/10">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeFabric.id}

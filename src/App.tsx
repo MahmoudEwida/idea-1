@@ -199,12 +199,13 @@ export default function App() {
     if (metaDesc) metaDesc.setAttribute('content', description);
   }, [currentRoute]);
 
-  // Lenis smooth scroll synced with GSAP ScrollTrigger
+  // Lenis smooth scroll synced with GSAP ScrollTrigger (desktop fine-pointer only; keep native touch momentum on mobile)
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (prefersReduced) return;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    if (prefersReduced || isCoarsePointer) return;
 
     const lenis = new Lenis({
       lerp: 0.08,

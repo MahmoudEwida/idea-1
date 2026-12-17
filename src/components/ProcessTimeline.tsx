@@ -70,9 +70,9 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
         id="process"
         ref={sectionRef}
         aria-label="رحلة تفصيل عبايتكِ في عذبة"
-        className="relative z-10 w-full sm:h-screen bg-transparent flex items-center py-20 sm:pt-24 sm:pb-10 px-6 sm:px-10 lg:px-16 overflow-hidden"
+        className="relative z-10 w-full sm:h-screen bg-transparent flex items-center pt-24 pb-16 sm:pt-24 sm:pb-10 px-5 sm:px-10 lg:px-16 overflow-hidden"
       >
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-14 items-center">
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 sm:grid-cols-12 gap-7 sm:gap-8 lg:gap-14 items-center">
         {/* Right Column (RTL Start): Headline + 4-Step Accordion */}
         <div className="sm:col-span-6 flex flex-col justify-center lg:pl-8">
           <p className="text-xs text-[#6A6762] mb-2">
@@ -92,28 +92,28 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
               return (
                 <div
                   key={step.id}
-                  className={`py-3 sm:py-3.5 transition-opacity duration-500 ${
-                    isActive ? 'opacity-100' : 'opacity-35 hover:opacity-70'
+                  className={`py-2.5 sm:py-3.5 transition-opacity duration-500 ${
+                    isActive ? 'opacity-100' : 'opacity-40 hover:opacity-70'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => handleSelectStep(idx)}
                     aria-expanded={isActive}
-                    className="w-full text-right flex items-baseline justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0B1B3B]"
+                    className="w-full min-h-[44px] sm:min-h-0 text-right flex items-center sm:items-baseline justify-between gap-3 sm:gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0B1B3B]"
                   >
-                    <div className="flex items-baseline gap-3">
+                    <div className="flex items-baseline gap-2.5 sm:gap-3">
                       <span className="text-xs text-[#0B1B3B] font-semibold">
                         {step.number}.
                       </span>
-                      <span className="font-serif text-xl sm:text-[1.4rem] leading-[1.4] font-bold text-[#0B1B3B]">
+                      <span className="font-serif text-lg sm:text-[1.4rem] leading-[1.4] font-bold text-[#0B1B3B]">
                         {step.title}
                       </span>
                     </div>
 
                     <span
-                      className={`text-[11px] text-[#6A6762] hidden sm:inline shrink-0 transition-opacity duration-400 ${
-                        isActive ? 'opacity-100' : 'opacity-0'
+                      className={`text-[11px] text-[#6A6762] shrink-0 transition-opacity duration-400 ${
+                        isActive ? 'opacity-100 inline' : 'opacity-0 hidden sm:inline'
                       }`}
                     >
                       {step.duration}
@@ -128,7 +128,7 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="pt-2 pr-7 pl-2 space-y-1">
+                      <div className="pt-2 pr-6 sm:pr-7 pl-1 sm:pl-2 space-y-1">
                         <p className="text-xs sm:text-sm font-semibold text-[#111622]">
                           {step.summary}
                         </p>
@@ -146,7 +146,7 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
 
         {/* Left Column (RTL End): Synchronized Full-Height Editorial Photo */}
         <div className="sm:col-span-6">
-          <div className="relative aspect-[4/4.6] sm:h-[70vh] sm:max-h-[620px] sm:aspect-auto w-full overflow-hidden bg-[#ECE9E3] border border-[#0B1B3B]/10">
+          <div className="relative aspect-[4/3.6] sm:h-[70vh] sm:max-h-[620px] sm:aspect-auto w-full overflow-hidden bg-[#ECE9E3] border border-[#0B1B3B]/10">
             {ATHBAH_PROCESS_STEPS.map((step, idx) => {
               const isCurrent = idx === activeIndex;
               return (
@@ -172,11 +172,11 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
               );
             })}
 
-            <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between gap-4 px-4 py-2.5 bg-[#F5F3EF]/90 backdrop-blur-md border border-[#0B1B3B]/12">
-              <span className="text-xs font-semibold text-[#0B1B3B]">
+            <div className="absolute bottom-3.5 inset-x-3.5 sm:bottom-5 sm:inset-x-5 z-20 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-[#F5F3EF]/90 backdrop-blur-md border border-[#0B1B3B]/12">
+              <span className="text-xs font-semibold text-[#0B1B3B] truncate">
                 {activeStep.number} / ٠{total} &middot; {activeStep.title}
               </span>
-              <span className="text-[11px] text-[#6A6762] hidden sm:inline">
+              <span className="text-[11px] text-[#6A6762] hidden sm:inline shrink-0">
                 {activeStep.duration}
               </span>
             </div>

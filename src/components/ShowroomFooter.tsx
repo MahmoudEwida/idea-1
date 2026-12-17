@@ -56,7 +56,7 @@ export function ShowroomFooter({
           {/* Blog Editorial Preview Strip (Links into all 19 articles) */}
           <section
             aria-label="أدلة ومدونة عذبة"
-            className="w-full bg-[#F5F3EF] py-20 sm:py-24 px-6 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
+            className="w-full bg-[#F5F3EF] py-16 sm:py-24 px-5 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
           >
             <div className="max-w-7xl mx-auto">
               <div className="flex flex-wrap items-end justify-between gap-4 pb-8 border-b border-[#0B1B3B]/10">
@@ -115,9 +115,9 @@ export function ShowroomFooter({
           <section
             id="book-fitting"
             aria-label="الأسئلة الشائعة واستشارة المقاس"
-            className="w-full bg-transparent py-20 sm:py-28 px-6 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
+            className="w-full bg-transparent py-16 sm:py-28 px-5 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
           >
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-16 items-start">
               {/* Right Column (RTL Start): Top FAQs Accordion */}
               <div className="lg:col-span-6">
                 <p className="text-xs text-[#6A6762]">
@@ -127,18 +127,18 @@ export function ShowroomFooter({
                   الأسئلة الشائعة
                 </h2>
 
-                <div className="mt-8 divide-y divide-[#0B1B3B]/12 border-t border-b border-[#0B1B3B]/12">
+                <div className="mt-6 sm:mt-8 divide-y divide-[#0B1B3B]/12 border-t border-b border-[#0B1B3B]/12">
                   {previewFaqs.map((faq) => {
                     const isOpen = openFaqId === faq.id;
                     return (
-                      <div key={faq.id} className="py-4">
+                      <div key={faq.id} className="py-3 sm:py-4">
                         <button
                           type="button"
                           onClick={() =>
                             setOpenFaqId(isOpen ? null : faq.id)
                           }
                           aria-expanded={isOpen}
-                          className="w-full flex items-center justify-between gap-4 text-right cursor-pointer"
+                          className="w-full min-h-[44px] sm:min-h-0 flex items-center justify-between gap-4 text-right cursor-pointer"
                         >
                           <span className="text-sm sm:text-base font-semibold text-[#111622]">
                             {faq.question}
@@ -192,7 +192,7 @@ export function ShowroomFooter({
               </div>
 
               {/* Left Column (RTL End): Sizing & Custom Order Concierge Form */}
-              <div className="lg:col-span-6 bg-[#FAF9F6] border border-[#0B1B3B]/12 p-7 sm:p-10">
+              <div className="lg:col-span-6 bg-[#FAF9F6] border border-[#0B1B3B]/12 p-5 sm:p-10">
                 <p className="text-xs text-[#6A6762]">
                   مساعدة اختيار المقاس والتفصيل
                 </p>
@@ -259,7 +259,7 @@ export function ShowroomFooter({
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="مثال: سارة العتيبي"
-                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-base sm:text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
                         />
                       </label>
 
@@ -274,7 +274,7 @@ export function ShowroomFooter({
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="05XXXXXXXX"
                           dir="ltr"
-                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] text-right focus:outline-none focus:border-[#0B1B3B]"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-base sm:text-sm text-[#111622] text-right focus:outline-none focus:border-[#0B1B3B]"
                         />
                       </label>
                     </div>
@@ -291,7 +291,7 @@ export function ShowroomFooter({
                               key={item}
                               type="button"
                               onClick={() => setSelectedEdit(item)}
-                              className={`px-4 py-2 rounded-full text-xs border transition-colors cursor-pointer ${
+                              className={`min-h-[40px] sm:min-h-0 px-4 py-2 rounded-full text-xs border transition-colors cursor-pointer ${
                                 active
                                   ? 'bg-[#0B1B3B] text-[#F5F3EF] border-[#0B1B3B]'
                                   : 'bg-transparent text-[#111622] border-[#0B1B3B]/20 hover:border-[#0B1B3B]'
@@ -314,7 +314,7 @@ export function ShowroomFooter({
                           value={heightCm}
                           onChange={(e) => setHeightCm(e.target.value)}
                           placeholder="مثال: 162 سم"
-                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-base sm:text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
                         />
                       </label>
 
@@ -327,7 +327,7 @@ export function ShowroomFooter({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder="مثال: أرتدي حذاء مسطح، أرغب بإضافة مرد..."
-                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-base sm:text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
                         />
                       </label>
                     </div>
@@ -338,7 +338,7 @@ export function ShowroomFooter({
                       </span>
                       <button
                         type="submit"
-                        className="px-7 py-3 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-xs font-semibold hover:bg-[#142B59] transition-colors cursor-pointer"
+                        className="w-full sm:w-auto px-7 py-3.5 sm:py-3 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-xs font-semibold hover:bg-[#142B59] transition-colors cursor-pointer"
                       >
                         إرسال طلب الاستشارة
                       </button>
@@ -419,7 +419,7 @@ export function ShowroomFooter({
                     onClick={() =>
                       onNavigate({ type: 'category', slug: cat.slug })
                     }
-                    className="text-right text-xs text-[#F5F3EF]/78 hover:text-[#F5F3EF] transition-colors cursor-pointer w-fit"
+                    className="py-1 sm:py-0 text-right text-xs text-[#F5F3EF]/78 hover:text-[#F5F3EF] transition-colors cursor-pointer w-fit"
                   >
                     {cat.shortTitle}
                   </button>
@@ -438,7 +438,7 @@ export function ShowroomFooter({
                     key={`${link.label}-${idx}`}
                     type="button"
                     onClick={() => onNavigate(link.route)}
-                    className="text-right text-xs text-[#F5F3EF]/78 hover:text-[#F5F3EF] transition-colors cursor-pointer w-fit"
+                    className="py-1 sm:py-0 text-right text-xs text-[#F5F3EF]/78 hover:text-[#F5F3EF] transition-colors cursor-pointer w-fit"
                   >
                     {link.label}
                   </button>
@@ -447,7 +447,7 @@ export function ShowroomFooter({
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F5F3EF]/55">
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F5F3EF]/55 text-center sm:text-right">
             <p>© ٢٠٢٦ عذبة للعبايات (Athbah Abaya) — جميع الحقوق محفوظة</p>
             <p>مدى · Apple Pay · تابي · تمارا · الشحن مجاني داخل المملكة</p>
           </div>

@@ -178,15 +178,71 @@
   place-items: center;
 }
 @media (max-width: 900px) {
-  .tds-gac__brand { left: 16px; }
-  .tds-gac__talk { right: 16px; }
-  .tds-gac__toggle { left: 16px; }
-  .tds-gac__about { left: auto; right: 16px; }
-  .tds-gac__title { left: 16px; bottom: 9vh; font-size: 9vw; max-width: calc(100vw - 32px); }
-  .tds-gac__progress { right: 16px; width: 28vw; bottom: 14vh; }
-  .tds-gac__hub { left: 16px; }
-  .tds-gac__year { right: auto; left: 16px; bottom: 4.4vh; }
-  .tds-gac__tones { right: 16px; }
+  .tds-gac {
+    height: min(88dvh, 720px);
+    min-height: 580px;
+  }
+  .tds-gac__brand {
+    top: 76px;
+    right: 16px;
+    left: auto;
+    font-weight: 600;
+  }
+  .tds-gac__talk {
+    top: 76px;
+    left: 16px;
+    right: auto;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .tds-gac__toggle {
+    top: 106px;
+    right: 16px;
+    left: auto;
+    gap: 10px;
+  }
+  .tds-gac__toggle button {
+    min-height: 32px;
+    padding: 4px 2px;
+  }
+  .tds-gac__about {
+    top: 106px;
+    left: 16px;
+    right: auto;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .tds-gac__label {
+    font-size: 10px;
+    max-width: 150px;
+  }
+  .tds-gac__title {
+    left: 16px;
+    bottom: 52px;
+    font-size: clamp(24px, 7.5vw, 38px);
+    max-width: calc(100vw - 140px);
+  }
+  .tds-gac__progress {
+    right: 16px;
+    width: 26vw;
+    bottom: 64px;
+  }
+  .tds-gac__hub {
+    left: 16px;
+    bottom: 16px;
+    font-size: 11px;
+  }
+  .tds-gac__year {
+    right: 16px;
+    left: auto;
+    bottom: 16px;
+    font-size: 11px;
+  }
+  .tds-gac__tones {
+    right: 16px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .tds-gac__title {

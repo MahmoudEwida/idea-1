@@ -24,6 +24,8 @@
     font-family: var(--font-sans);
     scroll-behavior: auto;
     direction: rtl;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -36,25 +38,27 @@
   }
 }
 
-/* Global solid royal blue editorial pointer cursor */
-html,
-body,
-* {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2L18.5 11.2L11.2 12.6L7.4 19.2L3 2Z' fill='%230B1B3B'/%3E%3C/svg%3E") 3 2, auto;
-}
+/* Global solid royal blue editorial pointer cursor (desktop fine-pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2L18.5 11.2L11.2 12.6L7.4 19.2L3 2Z' fill='%230B1B3B'/%3E%3C/svg%3E") 3 2, auto;
+  }
 
-a,
-button,
-[role="button"],
-.cursor-pointer,
-.cursor-ns-resize {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 11.8L12.1 13.4L8.1 20.5L3 2Z' fill='%23163570'/%3E%3C/svg%3E") 3 2, pointer !important;
-}
+  a,
+  button,
+  [role="button"],
+  .cursor-pointer,
+  .cursor-ns-resize {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 11.8L12.1 13.4L8.1 20.5L3 2Z' fill='%23163570'/%3E%3C/svg%3E") 3 2, pointer !important;
+  }
 
-input,
-textarea,
-select {
-  cursor: text !important;
+  input,
+  textarea,
+  select {
+    cursor: text !important;
+  }
 }
 
 /* Editorial color-grading keeping abaya blacks rich and fabrics crisp */

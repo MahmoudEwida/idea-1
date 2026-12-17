@@ -112,12 +112,12 @@ export function FloatingNavbar({
             </nav>
 
             {/* Zone 3: Search + Primary Cart Action */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={onOpenSearch}
                 aria-label="بحث في عذبة"
-                className="w-9 h-9 rounded-full flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B]/8 transition-colors cursor-pointer"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B]/8 transition-colors cursor-pointer"
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -125,7 +125,7 @@ export function FloatingNavbar({
               <button
                 type="button"
                 onClick={onOpenCart}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-[12px] font-medium whitespace-nowrap shrink-0 hover:bg-[#142B59] transition-colors duration-200 cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-[12px] font-medium whitespace-nowrap shrink-0 hover:bg-[#142B59] transition-colors duration-200 cursor-pointer"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>السلة</span>
@@ -136,7 +136,7 @@ export function FloatingNavbar({
                 type="button"
                 aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden flex items-center justify-center w-9 h-9 rounded-full text-[#0B1B3B] hover:bg-[#0B1B3B]/8 transition-colors cursor-pointer"
+                className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full text-[#0B1B3B] hover:bg-[#0B1B3B]/8 transition-colors cursor-pointer"
               >
                 {mobileMenuOpen ? (
                   <X className="w-4 h-4" />
@@ -156,7 +156,7 @@ export function FloatingNavbar({
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.25, ease: LUXURY_EASE }}
                 aria-label="قائمة الجوال"
-                className="lg:hidden mt-2 rounded-2xl bg-[#F5F3EF]/96 backdrop-blur-md border border-[#0B1B3B]/14 p-4 shadow-[0_14px_38px_rgba(11,27,59,0.14)]"
+                className="lg:hidden mt-2 max-h-[calc(100dvh-90px)] overflow-y-auto overscroll-contain rounded-2xl bg-[#F5F3EF]/96 backdrop-blur-md border border-[#0B1B3B]/14 p-4 shadow-[0_14px_38px_rgba(11,27,59,0.14)]"
               >
                 <div className="flex flex-col divide-y divide-[#0B1B3B]/10">
                   {HEADER_LINKS.map((link) => (
@@ -164,7 +164,7 @@ export function FloatingNavbar({
                       key={link.label}
                       type="button"
                       onClick={() => handleGo(link.route)}
-                      className="py-3 text-right text-sm font-medium text-[#111622] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                      className="min-h-[44px] py-2.5 flex items-center text-right text-sm font-medium text-[#111622] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                     >
                       {link.label}
                     </button>
@@ -172,21 +172,21 @@ export function FloatingNavbar({
                   <button
                     type="button"
                     onClick={() => handleGo({ type: 'blog' })}
-                    className="py-3 text-right text-sm font-medium text-[#111622] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                    className="min-h-[44px] py-2.5 flex items-center text-right text-sm font-medium text-[#111622] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                   >
                     المدونة (١٩ مقالاً)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleGo({ type: 'static', slug: 'about' })}
-                    className="py-3 text-right text-sm text-[#6A6762] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                    className="min-h-[44px] py-2.5 flex items-center text-right text-sm text-[#6A6762] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                   >
                     من نحن
                   </button>
                   <button
                     type="button"
                     onClick={() => handleGo({ type: 'static', slug: 'faq' })}
-                    className="py-3 text-right text-sm text-[#6A6762] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                    className="min-h-[44px] py-2.5 flex items-center text-right text-sm text-[#6A6762] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                   >
                     الأسئلة الشائعة
                   </button>

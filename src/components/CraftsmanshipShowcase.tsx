@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
@@ -68,7 +68,17 @@ export function CraftsmanshipShowcase({
   const [viewMode, setViewMode] = useState<'fan' | 'editorial'>('fan');
   const [wipeTick, setWipeTick] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [isCompact, setIsCompact] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsCompact(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const total = SHOWCASE_ABAYAS.length;
   const active = SHOWCASE_ABAYAS[activeIndex];
@@ -105,7 +115,7 @@ export function CraftsmanshipShowcase({
     <section
       id="craft"
       aria-label="إطلالات عذبة المختارة"
-      className="relative z-10 w-full min-h-screen bg-[#0B1B3B] text-[#F5F3EF] py-20 sm:py-28 lg:py-32 px-6 sm:px-10 lg:px-16 overflow-hidden border-b border-[#F5F3EF]/10"
+      className="relative z-10 w-full sm:min-h-screen bg-[#0B1B3B] text-[#F5F3EF] pt-24 pb-16 sm:py-28 lg:py-32 px-5 sm:px-10 lg:px-16 overflow-hidden border-b border-[#F5F3EF]/10"
     >
       <div className="max-w-7xl mx-auto">
         {/* Header Bar + View Mode Switch */}
@@ -169,8 +179,8 @@ export function CraftsmanshipShowcase({
                 <p className="mt-5 text-sm sm:text-base text-[#F5F3EF]/78 leading-relaxed">
                   {active.product.description}
                 </p>
-                <div className="mt-6 flex items-center gap-5">
-                  <span className="font-serif text-3xl text-[#F5F3EF] tabular-nums">
+                <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-5">
+                  <span className="font-serif text-2xl sm:text-3xl text-[#F5F3EF] tabular-nums whitespace-nowrap">
                     {formatSAR(active.product.price)}
                   </span>
                   <button
@@ -178,7 +188,7 @@ export function CraftsmanshipShowcase({
                     onClick={() =>
                       onNavigate({ type: 'product', id: active.product.id })
                     }
-                    className="px-6 py-2.5 rounded-full bg-[#F5F3EF] text-[#0B1B3B] text-xs font-semibold hover:bg-[#E7E2D8] transition-colors cursor-pointer"
+                    className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#F5F3EF] text-[#0B1B3B] text-xs font-semibold hover:bg-[#E7E2D8] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     عرض العباية والمقاسات
                   </button>
@@ -187,13 +197,13 @@ export function CraftsmanshipShowcase({
             </AnimatePresence>
 
             {/* Controls */}
-            <div className="mt-10 pt-6 border-t border-[#F5F3EF]/14 flex items-center justify-between">
+            <div className="mt-8 sm:mt-10 pt-6 border-t border-[#F5F3EF]/14 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => selectStory(activeIndex - 1)}
                   aria-label="الإطلالة السابقة"
-                  className="w-10 h-10 rounded-full border border-[#F5F3EF]/25 flex items-center justify-center hover:bg-[#F5F3EF] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                  className="w-11 h-11 sm:w-10 sm:h-10 rounded-full border border-[#F5F3EF]/25 flex items-center justify-center hover:bg-[#F5F3EF] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -201,7 +211,7 @@ export function CraftsmanshipShowcase({
                   type="button"
                   onClick={() => selectStory(activeIndex + 1)}
                   aria-label="الإطلالة التالية"
-                  className="w-10 h-10 rounded-full border border-[#F5F3EF]/25 flex items-center justify-center hover:bg-[#F5F3EF] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                  className="w-11 h-11 sm:w-10 sm:h-10 rounded-full border border-[#F5F3EF]/25 flex items-center justify-center hover:bg-[#F5F3EF] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -213,19 +223,35 @@ export function CraftsmanshipShowcase({
           </div>
 
           {/* Interactive Stage: 3D Fan OR 7-Slat Vertical Louver Shutter */}
-          <div className="lg:col-span-7">
+          <div
+            className="lg:col-span-7 overflow-hidden sm:overflow-visible"
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (startX === null) return;
+              const dx = (e.changedTouches[0]?.clientX ?? startX) - startX;
+              if (Math.abs(dx) > 40) {
+                selectStory(activeIndex + (dx < 0 ? 1 : -1));
+              }
+            }}
+          >
             {viewMode === 'fan' ? (
               <div
                 ref={stageRef}
                 onMouseMove={handleMouseMove}
                 onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-                className="relative h-[440px] sm:h-[520px] flex items-center justify-center"
+                className="relative h-[370px] sm:h-[520px] flex items-center justify-center"
                 style={{ perspective: '1500px' }}
               >
                 {SHOWCASE_ABAYAS.map((item, idx) => {
                   const offset = getFanOffset(idx);
                   const abs = Math.abs(offset);
                   const isCenter = offset === 0;
+                  const xSpread = isCompact ? 50 : 92;
+                  const maxVisibleOffset = isCompact ? 1 : 2;
                   return (
                     <motion.button
                       key={item.product.id}
@@ -236,16 +262,19 @@ export function CraftsmanshipShowcase({
                           : selectStory(idx)
                       }
                       animate={{
-                        x: offset * 92 + (isCenter ? tilt.x * 10 : 0),
-                        y: abs * 16 + (isCenter ? tilt.y * 8 : 0),
-                        rotateZ: offset * 7 + (isCenter ? tilt.x * 2 : 0),
-                        rotateY: offset * -14 + tilt.x * 6,
-                        scale: isCenter ? 1 : Math.max(0.76, 1 - abs * 0.11),
-                        opacity: abs > 2 ? 0 : 1 - abs * 0.22,
+                        x: offset * xSpread + (isCenter && !isCompact ? tilt.x * 10 : 0),
+                        y: abs * (isCompact ? 12 : 16) + (isCenter && !isCompact ? tilt.y * 8 : 0),
+                        rotateZ: offset * (isCompact ? 5 : 7) + (isCenter && !isCompact ? tilt.x * 2 : 0),
+                        rotateY: offset * -14 + (!isCompact ? tilt.x * 6 : 0),
+                        scale: isCenter ? 1 : Math.max(0.76, 1 - abs * 0.12),
+                        opacity: abs > maxVisibleOffset ? 0 : 1 - abs * 0.24,
                       }}
                       transition={{ duration: 0.65, ease: LUXURY_EASE }}
-                      style={{ zIndex: 20 - abs }}
-                      className="absolute w-[230px] sm:w-[290px] aspect-[3/4.1] overflow-hidden bg-[#132449] border border-[#F5F3EF]/18 shadow-[0_26px_65px_rgba(0,0,0,0.45)] cursor-pointer text-right"
+                      style={{
+                        zIndex: 20 - abs,
+                        pointerEvents: abs > maxVisibleOffset ? 'none' : 'auto',
+                      }}
+                      className="absolute w-[198px] sm:w-[290px] aspect-[3/4.1] overflow-hidden bg-[#132449] border border-[#F5F3EF]/18 shadow-[0_26px_65px_rgba(0,0,0,0.45)] cursor-pointer text-right"
                     >
                       <img
                         src={item.showcaseImage}
@@ -254,11 +283,15 @@ export function CraftsmanshipShowcase({
                         decoding="async"
                         className="w-full h-full object-cover object-[50%_20%]"
                       />
-                      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#071229]/90 via-[#071229]/45 to-transparent">
+                      <div
+                        className={`absolute inset-x-0 bottom-0 p-3.5 sm:p-4 bg-gradient-to-t from-[#071229]/90 via-[#071229]/45 to-transparent transition-opacity duration-300 ${
+                          isCenter ? 'opacity-100' : 'opacity-0 sm:opacity-100'
+                        }`}
+                      >
                         <p className="text-[11px] text-[#F5F3EF]/75">
                           {item.index} · {item.product.cut}
                         </p>
-                        <p className="font-serif text-xl font-bold text-[#F5F3EF]">
+                        <p className="font-serif text-lg sm:text-xl font-bold text-[#F5F3EF]">
                           {item.product.shortName}
                         </p>
                       </div>
