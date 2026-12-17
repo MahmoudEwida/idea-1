@@ -51,18 +51,12 @@ void main(){
   float s = S(u_d); // each card keeps a flat bottom; neighbours step down in height
   float cx = u_d * u_pitch;
   float cy = u_top + u_h * S(u_d) * 0.5;
-  // Tighter edge-only distortion: cards stay crisp and straight across the viewport and only tilt/stretch right near the edges
-  float th = -0.15 * sign(cx) * ss(0.76, 1.06, abs(cx) / hw);
-  vec2 l = vec2((a_uv.x - 0.5) * u_w, u_top + a_uv.y * u_h * s - cy);
-  vec2 r = vec2(l.x * cos(th) - l.y * sin(th), l.x * sin(th) + l.y * cos(th));
-  float gx = cx + r.x, gy = cy + r.y;
+  // Keep cards completely straight and upright across the entire track (no edge tilting or bending)
+  float gx = cx + (a_uv.x - 0.5) * u_w;
+  float gy = u_top + a_uv.y * u_h * s;
   float ux = gx / hw;
-  float e = ss(0.76, 1.06, abs(ux));
-  gx += sign(gx) * 0.08 * hw * e * e;
-  float re = ss(0.80, 1.04, abs(ux));
-  gy -= u_rise * re * re;
-  // Subtle chromatic edge split only at the very far left and right edges
-  gx += (u_chan * u_mag + u_bend * sin(a_uv.y * 3.14159)) * e;
+  float e = ss(0.82, 1.06, abs(ux));
+  gx += u_chan * u_mag * 0.4 * e;
   vec2 list = vec2(hw + gx, gy);
   // grid view: cards near the screen edge sweep outward
   vec2 q = a_uv - 0.5;
@@ -231,10 +225,10 @@ void main(){
   float wc = 1.0 / pow(0.02 + dot(p - c, p - c), 1.3);
   float wd = 1.0 / pow(0.02 + dot(p - d, p - d), 1.3);
   vec3 col = (u_c0 * wa + u_c1 * wb + u_c2 * wc + u_c3 * wd) / (wa + wb + wc + wd);
-  // Subtle luminous royal-blue studio lighting halo breathing behind the arc
-  vec2 center = vec2(0.5 * asp, 0.56);
-  float halo = exp(-dot(p - center, p - center) * 2.1);
-  col = mix(col, vec3(0.76, 0.85, 0.97), halo * 0.24);
+  // Light airy white-to-soft-blue gradient wash behind the cards
+  vec2 center = vec2(0.5 * asp, 0.55);
+  float halo = exp(-dot(p - center, p - center) * 1.9);
+  col = mix(col, vec3(0.985, 0.992, 1.0), halo * 0.42);
   float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (g - 0.5) / 160.0;
   o = vec4(col, 1.0);
@@ -323,17 +317,17 @@ void main(){
   float colB = sampleGlassBlur(uvB, blurPx).b;
   vec3 through = vec3(colR, colG, colB);
 
-  // Cool sapphire-blue crystal glass tint & subtle environment reflection along left & right edges
-  through *= mix(vec3(1.0), vec3(0.84, 0.90, 0.99), 0.44 * lensMask);
+  // Delicate sky-blue crystal glass tint & soft reflection along left & right edges
+  through *= mix(vec3(1.0), vec3(0.91, 0.95, 1.0), 0.34 * lensMask);
   vec3 refl = env(reflect(rd, n));
-  vec3 blueCrystal = vec3(0.14, 0.34, 0.72);
-  vec3 glassCol = mix(through, refl, fres * 0.44 * lensMask);
-  glassCol = mix(glassCol, mix(glassCol, blueCrystal, 0.30), lensMask * (0.34 + 0.54 * fres));
+  vec3 blueCrystal = vec3(0.32, 0.54, 0.86);
+  vec3 glassCol = mix(through, refl, fres * 0.36 * lensMask);
+  glassCol = mix(glassCol, mix(glassCol, blueCrystal, 0.20), lensMask * (0.24 + 0.40 * fres));
 
-  // Soft, diffused glossy cool-blue glass sheen (never a harsh white line)
+  // Soft, diffused glossy light-blue glass sheen
   vec3 lightDir = normalize(vec3(-0.3 * sideSign, 0.6, 0.75));
   float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 16.0);
-  glassCol += vec3(0.62, 0.80, 1.0) * spec * 0.24 * lensMask;
+  glassCol += vec3(0.78, 0.89, 1.0) * spec * 0.20 * lensMask;
 
   vec3 finalCol = mix(base, glassCol, lensMask);
   o = vec4(finalCol, 1.0);
@@ -552,22 +546,13 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     ];
   };
 
-  // Exact match to VERT shader's tightened edge distortion (0.76..1.06 tilt/stretch, 0.80..1.04 rise)
+  // Exact match to VERT shader: completely upright straight cards with zero edge tilting
   const listPoint = (d: number, u: number, v: number) => {
-    const { w, h, pitch, top, rise } = sizes;
+    const { w, h, pitch, top } = sizes;
     const hw = W / 2;
     const sc = S(d);
-    const cx = d * pitch;
-    const cy = top + h * S(d) * 0.5;
-    const th = -0.15 * Math.sign(cx) * ssf(0.76, 1.06, Math.abs(cx) / hw);
-    const lx = (u - 0.5) * w, ly = top + v * h * sc - cy;
-    let gx = cx + lx * Math.cos(th) - ly * Math.sin(th);
-    let gy = cy + lx * Math.sin(th) + ly * Math.cos(th);
-    const ux = Math.abs(gx) / hw;
-    const e = ssf(0.76, 1.06, ux);
-    gx += Math.sign(gx) * 0.08 * hw * e * e;
-    const re = ssf(0.80, 1.04, ux);
-    gy -= rise * re * re;
+    const gx = d * pitch + (u - 0.5) * w;
+    const gy = top + v * h * sc;
     return [hw + gx, gy];
   };
   const point = (i: number, d: number, u: number, v: number) => {

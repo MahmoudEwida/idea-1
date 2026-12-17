@@ -600,11 +600,15 @@ export function HeroLookbook({
             <button
               type="button"
               onClick={onOpenCart}
-              className="inline-flex items-center gap-1.5 text-[#0B1B3B] hover:opacity-65 transition-opacity whitespace-nowrap cursor-pointer"
+              aria-label={cartCount > 0 ? `السلة (${cartCount})` : 'السلة'}
+              className="relative p-1 inline-flex items-center justify-center text-[#0B1B3B] hover:opacity-65 transition-opacity cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4 stroke-[1.6]" />
-              <span>السلة</span>
-              <span className="tabular-nums">({cartCount})</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -left-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-[9px] font-medium flex items-center justify-center tabular-nums leading-none">
+                  {cartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>

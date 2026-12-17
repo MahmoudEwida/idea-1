@@ -125,11 +125,15 @@ export function FloatingNavbar({
               <button
                 type="button"
                 onClick={onOpenCart}
-                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-[12px] font-medium whitespace-nowrap shrink-0 hover:bg-[#142B59] transition-colors duration-200 cursor-pointer"
+                aria-label={cartCount > 0 ? `السلة (${cartCount})` : 'السلة'}
+                className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#0B1B3B] text-[#F5F3EF] inline-flex items-center justify-center shrink-0 hover:bg-[#142B59] transition-colors duration-200 cursor-pointer"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>السلة</span>
-                <span className="tabular-nums opacity-90">({cartCount})</span>
+                <ShoppingBag className="w-4 h-4" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#F5F3EF] text-[#0B1B3B] border border-[#0B1B3B]/20 text-[9px] font-semibold flex items-center justify-center tabular-nums leading-none">
+                    {cartCount}
+                  </span>
+                )}
               </button>
 
               <button
