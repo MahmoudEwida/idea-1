@@ -525,15 +525,45 @@ export function HeroLookbook({
         aria-label="عرض إطلالات عذبة للعبايات"
         className="relative z-10 w-full h-[100svh] sm:h-screen bg-[#F5F3EF] flex flex-col border-b border-[#0B1B3B]/12 overflow-hidden"
       >
-      {/* Row 1: Editorial Main Header — Flat, Airy & Balanced */}
+      {/* Row 1: Editorial Main Header — Centered Brand Logo & Balanced Symmetry */}
       <header className="relative z-30 h-13 sm:h-14 border-b border-[#0B1B3B]/10 bg-[#F5F3EF]/92 backdrop-blur-sm shrink-0">
         <div className="relative max-w-[1440px] mx-auto w-full h-full px-5 sm:px-10 lg:px-14 flex items-center justify-between gap-4">
-          {/* Right (Start in RTL): Clean Transparent Navy Brand Logo */}
+          {/* Right (Start in RTL): Primary Nav Links on Desktop; Search on Mobile/Tablet for clean symmetry */}
+          <div className="flex items-center shrink-0">
+            <nav
+              aria-label="أقسام المتجر الرئيسية"
+              className="hidden lg:flex items-center gap-5 xl:gap-7 text-[12px] text-[#5C5954]"
+            >
+              {HEADER_LINKS.slice(0, 5).map((item, idx) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => onNavigate(item.route)}
+                  className={`hover:text-[#0B1B3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    idx === 0 ? 'text-[#0B1B3B] font-medium' : 'font-normal'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="بحث"
+              className="lg:hidden p-1 text-[#0B1B3B] hover:opacity-65 transition-opacity cursor-pointer"
+            >
+              <Search className="w-4 h-4 stroke-[1.6]" />
+            </button>
+          </div>
+
+          {/* Center: Clean Transparent Navy Brand Logo — Mathematically Centered on All Screens */}
           <button
             type="button"
             onClick={() => onNavigate({ type: 'home' })}
             aria-label="عذبة — الصفحة الرئيسية"
-            className="flex items-center shrink-0 h-11 sm:h-12 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+            className="absolute left-1/2 -translate-x-1/2 flex items-center shrink-0 h-11 sm:h-12 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
           >
             <img
               src={BRAND_INFO.logoNavy}
@@ -542,26 +572,7 @@ export function HeroLookbook({
             />
           </button>
 
-          {/* Center: Primary Navigation Links — Truly Mathematically Centered */}
-          <nav
-            aria-label="أقسام المتجر الرئيسية"
-            className="hidden md:flex items-center gap-8 text-[12px] text-[#5C5954] md:absolute md:left-1/2 md:-translate-x-1/2"
-          >
-            {HEADER_LINKS.slice(0, 5).map((item, idx) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => onNavigate(item.route)}
-                className={`hover:text-[#0B1B3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  idx === 0 ? 'text-[#0B1B3B] font-medium' : 'font-normal'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Left (End in RTL): Flat Minimal Utility Actions (No Heavy Pill Buttons) */}
+          {/* Left (End in RTL): Flat Minimal Utility Actions */}
           <div className="flex items-center gap-4 sm:gap-5 shrink-0 text-[12px] text-[#0B1B3B]">
             <button
               type="button"
@@ -582,7 +593,7 @@ export function HeroLookbook({
               type="button"
               onClick={onOpenSearch}
               aria-label="بحث"
-              className="p-1 text-[#0B1B3B] hover:opacity-65 transition-opacity cursor-pointer"
+              className="hidden lg:inline-flex p-1 text-[#0B1B3B] hover:opacity-65 transition-opacity cursor-pointer"
             >
               <Search className="w-4 h-4 stroke-[1.6]" />
             </button>
@@ -631,13 +642,13 @@ export function HeroLookbook({
           <HeroAmbientCanvas stageRef={stageRef} />
 
           {/* Top-Right (RTL Start) Understated Couture Campaign Block (Sits cleanly above cutouts on mobile; identical overlay on desktop) */}
-          <div className="relative z-20 max-w-none sm:max-w-[260px] pt-3 pb-1 px-5 sm:px-0 sm:pt-12 sm:pb-0 sm:pr-10 lg:pr-12 pointer-events-none shrink-0">
-            <h1 className="font-serif text-[1.25rem] sm:text-[1.45rem] lg:text-[1.6rem] leading-[1.3] sm:leading-[1.45] text-[#0B1B3B] font-light tracking-tight">
+          <div className="relative z-20 max-w-none sm:max-w-[260px] pt-2 pb-0 px-5 sm:px-0 sm:pt-12 sm:pb-0 sm:pr-10 lg:pr-12 pointer-events-none shrink-0">
+            <h1 className="font-serif text-[1.2rem] sm:text-[1.45rem] lg:text-[1.6rem] leading-[1.28] sm:leading-[1.45] text-[#0B1B3B] font-light tracking-tight">
               تشكيلة عذبة
               <br />
               تفصيل على طولكِ
             </h1>
-            <p className="mt-1.5 sm:mt-4 text-[11.5px] sm:text-[13px] text-[#6A6762] leading-[1.55] sm:leading-[1.9] font-normal max-w-[330px] sm:max-w-none line-clamp-2 sm:line-clamp-none">
+            <p className="mt-1 sm:mt-4 text-[11px] sm:text-[13px] text-[#6A6762] leading-[1.5] sm:leading-[1.9] font-normal max-w-[330px] sm:max-w-none line-clamp-2 sm:line-clamp-none">
               عبايات سوداء وبليزر ودانتيل وكلوش ومخمل شتوية من الكريب الملكي والندى الكوري. كل قطعة تُفصَّل على مقاسكِ والشحن مجاني لجميع مدن المملكة.
             </p>
           </div>
@@ -661,7 +672,7 @@ export function HeroLookbook({
                     }
                     onNavigate({ type: 'product', id: look.primaryProductId });
                   }}
-                  className="absolute bottom-1 sm:bottom-5 left-0 h-[94%] sm:h-[94%] lg:h-[96%] flex items-end justify-center origin-bottom will-change-transform cursor-pointer"
+                  className="absolute bottom-0 sm:bottom-2 left-0 h-[112%] sm:h-[104%] lg:h-[107%] flex items-end justify-center origin-bottom will-change-transform cursor-pointer"
                   style={{ opacity: i === 0 ? 1 : 0 }}
                 >
                   {shouldLoadCutout && (
@@ -684,7 +695,7 @@ export function HeroLookbook({
           </div>
 
           {/* Bottom-Right (RTL Start): Minimalist Odometer Counter & Shop The Look (+ Touch Prev/Next on Mobile) */}
-          <div className="relative sm:absolute sm:bottom-8 sm:right-10 lg:right-12 z-20 mx-3.5 mb-2 sm:m-0 px-3.5 py-2 sm:p-0 rounded-2xl sm:rounded-none bg-[#F5F3EF]/90 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none border border-[#0B1B3B]/10 sm:border-0 flex items-center sm:flex-col sm:items-start justify-between gap-2 sm:gap-1.5 shrink-0">
+          <div className="relative sm:absolute sm:bottom-8 sm:right-10 lg:right-12 z-20 mx-3.5 mb-1.5 sm:m-0 px-3.5 py-1.5 sm:p-0 rounded-2xl sm:rounded-none bg-[#F5F3EF]/90 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none border border-[#0B1B3B]/10 sm:border-0 flex items-center sm:flex-col sm:items-start justify-between gap-2 sm:gap-1.5 shrink-0">
             <div className="flex flex-col items-start gap-0.5 sm:gap-1">
               <div className="flex items-baseline gap-2.5 text-[#0B1B3B]">
                 <span className="font-serif text-lg sm:text-3xl font-light leading-none">
