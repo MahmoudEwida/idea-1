@@ -58,14 +58,25 @@ const SLOT_CURVE = [
   { cx: 0.92, scale: 0.36, blur: 9.5, opacity: 0.0, yPx: -36 },
 ];
 
-function sampleTelephotoSlot(d: number) {
-  const maxIdx = SLOT_CURVE.length - 1;
+// Mobile-only centered depth curve: active hero model stands squarely in the middle (0.48),
+// with receding looks stepping cleanly behind her within the right half of the phone screen.
+const MOBILE_SLOT_CURVE = [
+  { cx: 0.48, scale: 1.0, blur: 0, opacity: 1.0, yPx: 0 },
+  { cx: 0.68, scale: 0.77, blur: 2.0, opacity: 0.86, yPx: -12 },
+  { cx: 0.82, scale: 0.6, blur: 4.2, opacity: 0.56, yPx: -22 },
+  { cx: 0.92, scale: 0.46, blur: 6.8, opacity: 0.28, yPx: -30 },
+  { cx: 0.98, scale: 0.35, blur: 9.5, opacity: 0.0, yPx: -36 },
+];
+
+function sampleTelephotoSlot(d: number, isMobile: boolean) {
+  const curve = isMobile ? MOBILE_SLOT_CURVE : SLOT_CURVE;
+  const maxIdx = curve.length - 1;
   const clamped = Math.max(0, Math.min(maxIdx, d));
   const lo = Math.floor(clamped);
   const hi = Math.min(maxIdx, lo + 1);
   const t = clamped - lo;
-  const a = SLOT_CURVE[lo];
-  const b = SLOT_CURVE[hi];
+  const a = curve[lo];
+  const b = curve[hi];
   return {
     cx: a.cx + (b.cx - a.cx) * t,
     scale: a.scale + (b.scale - a.scale) * t,
@@ -177,6 +188,8 @@ export function HeroLookbook({
       progressRef.current = clamped;
 
       const stageW = stageRef.current?.clientWidth || 1000;
+      const isMobile = window.innerWidth < 640;
+      const activeCx = isMobile ? 0.48 : 0.36;
 
       for (let i = 0; i < totalLooks; i++) {
         const el = modelRefs.current[i];
@@ -191,7 +204,7 @@ export function HeroLookbook({
 
         if (d < 0) {
           const exitT = Math.min(1, -d);
-          const x = (0.36 - exitT * 0.28) * stageW;
+          const x = (activeCx - exitT * (isMobile ? 0.36 : 0.28)) * stageW;
           const scale = 1 + exitT * 0.12;
           const opacity = Math.max(0, 1 - exitT * 1.65);
           el.style.transform = `translate3d(${x}px, 0px, 0) translateX(-50%) scale(${scale})`;
@@ -200,7 +213,7 @@ export function HeroLookbook({
           el.style.zIndex = String(40);
           el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
         } else {
-          const s = sampleTelephotoSlot(d);
+          const s = sampleTelephotoSlot(d, isMobile);
           const x = s.cx * stageW;
           el.style.transform = `translate3d(${x}px, ${s.yPx}px, 0) translateX(-50%) scale(${s.scale})`;
           el.style.opacity = s.opacity.toFixed(3);

@@ -1,9 +1,6 @@
-import { useCallback, useId, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   Eye,
   Minus,
@@ -66,15 +63,15 @@ export function LiquidGlitchShowcase({
   onOpenCart,
   onNavigate,
 }: LiquidGlitchShowcaseProps) {
-  const rawId = useId();
-  const glitchFilterId = `liquid-glitch-${rawId.replace(/:/g, '')}`;
-
-  const turbRef = useRef<SVGFETurbulenceElement>(null);
-  const dispRef = useRef<SVGFEDisplacementMapElement>(null);
-  const modelWrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const dragRef = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+  });
 
   const [activeIdx, setActiveIdx] = useState(0);
-  const [isGlitching, setIsGlitching] = useState(false);
   const [viewMode, setViewMode] = useState<'full' | 'detail'>('full');
   const [selectedSize, setSelectedSize] = useState<string>('54');
   const [quantity, setQuantity] = useState(1);
@@ -83,52 +80,72 @@ export function LiquidGlitchShowcase({
   const total = SPOTLIGHT_PRODUCTS.length;
   const active = SPOTLIGHT_PRODUCTS[activeIdx];
 
-  const switchCapsule = useCallback(
-    (targetIdx: number) => {
-      if (isGlitching || targetIdx === activeIdx) return;
-      setIsGlitching(true);
-      setViewMode('full');
-      setJustAdded(false);
+  // Detect which slide is centered in the horizontal scroll viewport (RTL & LTR safe)
+  const syncActiveFromScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + trackRect.width / 2;
 
-      const shader = { scale: 0, stretchX: 1 };
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setIsGlitching(false);
-          dispRef.current?.setAttribute('scale', '0');
-        },
-      });
+    let closestIdx = 0;
+    let closestDist = Infinity;
 
-      tl.to(shader, {
-        scale: 34,
-        stretchX: 1.04,
-        duration: 0.22,
-        ease: 'power2.in',
-        onUpdate: () => {
-          dispRef.current?.setAttribute('scale', shader.scale.toFixed(1));
-          turbRef.current?.setAttribute('baseFrequency', '0.015 0.08');
-          if (modelWrapRef.current) {
-            modelWrapRef.current.style.transform = `scaleX(${shader.stretchX.toFixed(3)})`;
-          }
-        },
-      })
-        .call(() => {
-          setActiveIdx(targetIdx);
-        })
-        .to(shader, {
-          scale: 0,
-          stretchX: 1,
-          duration: 0.26,
-          ease: 'power3.out',
-          onUpdate: () => {
-            dispRef.current?.setAttribute('scale', shader.scale.toFixed(1));
-            if (modelWrapRef.current) {
-              modelWrapRef.current.style.transform = `scaleX(${shader.stretchX.toFixed(3)})`;
-            }
-          },
-        });
-    },
-    [activeIdx, isGlitching]
-  );
+    slideRefs.current.forEach((slide, idx) => {
+      if (!slide) return;
+      const r = slide.getBoundingClientRect();
+      const slideCenter = r.left + r.width / 2;
+      const dist = Math.abs(slideCenter - trackCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+
+    setActiveIdx((prev) => {
+      if (prev !== closestIdx) {
+        setViewMode('full');
+        setJustAdded(false);
+        return closestIdx;
+      }
+      return prev;
+    });
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(syncActiveFromScroll);
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      track.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [syncActiveFromScroll]);
+
+  // Smooth desktop mouse drag-to-scroll on the horizontal showcase track
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const track = trackRef.current;
+    if (!track) return;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: track.scrollLeft,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || !trackRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    trackRef.current.scrollLeft = dragRef.current.startScrollLeft - dx;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    dragRef.current.active = false;
+  };
 
   const handleAdd = () => {
     onQuickAddWithOptions(active.product, selectedSize, quantity);
@@ -142,31 +159,9 @@ export function LiquidGlitchShowcase({
       aria-label="الأكثر مبيعاً في عذبة"
       className="relative z-10 w-full bg-[#F5F3EF] pt-24 pb-16 sm:py-28 lg:py-32 px-5 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12 overflow-hidden"
     >
-      <svg className="sr-only" aria-hidden="true">
-        <defs>
-          <filter id={glitchFilterId}>
-            <feTurbulence
-              ref={turbRef}
-              type="fractalNoise"
-              baseFrequency="0.015 0.08"
-              numOctaves={2}
-              result="noise"
-            />
-            <feDisplacementMap
-              ref={dispRef}
-              in="SourceGraphic"
-              in2="noise"
-              scale={0}
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
-
       <div className="max-w-7xl mx-auto">
-        {/* Top Bar: Best Sellers Selector Pills & Camera Toggle */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 pb-6 sm:pb-8 border-b border-[#0B1B3B]/10">
+        {/* Top Bar: Headline + Detail Zoom Toggle (No capsule switching buttons — scroll left/right instead) */}
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-6 sm:pb-8 border-b border-[#0B1B3B]/10">
           <div>
             <p className="text-xs text-[#6A6762]">
               الأكثر مبيعاً · طلب سريع بمقاسكِ
@@ -176,21 +171,10 @@ export function LiquidGlitchShowcase({
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap no-scrollbar pb-1 sm:pb-0">
-            {SPOTLIGHT_PRODUCTS.map((item, idx) => (
-              <button
-                key={item.product.id}
-                type="button"
-                onClick={() => switchCapsule(idx)}
-                className={`px-4 min-h-[40px] py-2 rounded-full text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  idx === activeIdx
-                    ? 'bg-[#0B1B3B] text-[#F5F3EF]'
-                    : 'border border-[#0B1B3B]/20 text-[#0B1B3B] hover:border-[#0B1B3B]'
-                }`}
-              >
-                {item.num} {item.product.shortName}
-              </button>
-            ))}
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-[#6A6762] tabular-nums" dir="ltr">
+              0{activeIdx + 1} / 0{total}
+            </span>
 
             <button
               type="button"
@@ -215,67 +199,103 @@ export function LiquidGlitchShowcase({
         </div>
 
         {/* Main Asymmetric Spotlight Grid */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Center/Right Editorial Showcase */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Center/Right Horizontally Scrollable Showcase Track (Swipe Left & Right) */}
           <div className="lg:col-span-7 relative">
-            <div className="relative aspect-[4/4.8] max-w-lg mx-auto overflow-hidden bg-[#ECE9E3] border border-[#0B1B3B]/12 shadow-[0_24px_60px_rgba(11,27,59,0.1)]">
-              <div
-                ref={modelWrapRef}
-                className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  filter: `url(#${glitchFilterId})`,
-                }}
-              >
-                <div className="w-full h-full">
-                  <EditorialImage
-                    src={
-                      viewMode === 'detail'
-                        ? active.detailImage
-                        : active.product.images[0]
-                    }
-                    alt={
-                      viewMode === 'detail'
-                        ? `تفاصيل خامة وخياطة ${active.product.shortName}`
-                        : active.product.name
-                    }
-                    fallbackTone={active.product.fallbackTone}
-                    fallbackLabel={active.product.shortName}
-                    className={`w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      viewMode === 'detail'
-                        ? 'object-center scale-[1.03]'
-                        : 'object-[50%_20%] scale-100'
+            <div
+              ref={trackRef}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={handleMouseUpOrLeave}
+              onMouseLeave={handleMouseUpOrLeave}
+              aria-label="اسحبي يميناً ويساراً لاستعراض العبايات الأكثر مبيعاً"
+              className="flex gap-3.5 sm:gap-5 px-[7%] sm:px-[9%] lg:px-[6%] overflow-x-auto snap-x snap-mandatory no-scrollbar select-none cursor-grab active:cursor-grabbing pb-2"
+            >
+              {SPOTLIGHT_PRODUCTS.map((item, idx) => {
+                const isCurrent = idx === activeIdx;
+                const showingDetail = isCurrent && viewMode === 'detail';
+
+                return (
+                  <div
+                    key={item.product.id}
+                    ref={(el) => {
+                      slideRefs.current[idx] = el;
+                    }}
+                    onClick={() => {
+                      if (!isCurrent) {
+                        slideRefs.current[idx]?.scrollIntoView({
+                          behavior: 'smooth',
+                          inline: 'center',
+                          block: 'nearest',
+                        });
+                      }
+                    }}
+                    className="w-[86%] sm:w-[82%] lg:w-[88%] max-w-lg shrink-0 snap-center"
+                  >
+                    <div
+                      className={`relative aspect-[4/4.7] overflow-hidden bg-[#ECE9E3] border transition-all duration-500 ${
+                        isCurrent
+                          ? 'border-[#0B1B3B]/18 shadow-[0_24px_60px_rgba(11,27,59,0.12)] opacity-100 scale-100'
+                          : 'border-[#0B1B3B]/10 shadow-none opacity-75 scale-[0.98]'
+                      }`}
+                    >
+                      <EditorialImage
+                        src={
+                          showingDetail
+                            ? item.detailImage
+                            : item.product.images[0]
+                        }
+                        alt={
+                          showingDetail
+                            ? `تفاصيل خامة وخياطة ${item.product.shortName}`
+                            : item.product.name
+                        }
+                        fallbackTone={item.product.fallbackTone}
+                        fallbackLabel={item.product.shortName}
+                        className={`w-full h-full object-cover pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          showingDetail
+                            ? 'object-center scale-[1.03]'
+                            : 'object-[50%_20%] scale-100'
+                        }`}
+                      />
+
+                      <div className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 flex items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2.5 bg-[#F5F3EF]/92 backdrop-blur-md border border-[#0B1B3B]/12">
+                        <div className="min-w-0">
+                          <p className="font-serif text-lg sm:text-xl font-bold text-[#0B1B3B] leading-tight truncate">
+                            {item.product.shortName}
+                          </p>
+                          <p className="text-[11px] text-[#6A6762] truncate">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        <span className="text-[11px] font-medium text-[#0B1B3B]/70 tabular-nums shrink-0">
+                          {item.num}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Minimal Scroll Progress Indicator (No Prev/Next Buttons) */}
+            <div className="mt-4 flex items-center justify-between gap-4 px-1">
+              <div className="flex items-center gap-2">
+                {SPOTLIGHT_PRODUCTS.map((item, idx) => (
+                  <span
+                    key={item.product.id}
+                    aria-hidden="true"
+                    className={`h-[3px] rounded-full transition-all duration-400 ${
+                      idx === activeIdx
+                        ? 'w-8 bg-[#0B1B3B]'
+                        : 'w-2.5 bg-[#0B1B3B]/20'
                     }`}
                   />
-                </div>
+                ))}
               </div>
-
-              <div className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 flex items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 bg-[#F5F3EF]/92 backdrop-blur-md border border-[#0B1B3B]/12">
-                <div className="min-w-0">
-                  <p className="font-serif text-lg sm:text-xl font-bold text-[#0B1B3B] leading-tight truncate">
-                    {active.product.shortName}
-                  </p>
-                  <p className="text-[11px] text-[#6A6762] truncate">{active.subtitle}</p>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => switchCapsule((activeIdx - 1 + total) % total)}
-                    aria-label="العباية السابقة"
-                    className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-[#0B1B3B]/20 flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B] hover:text-[#F5F3EF] transition-colors cursor-pointer"
-                  >
-                    <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchCapsule((activeIdx + 1) % total)}
-                    aria-label="العباية التالية"
-                    className="w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-[#0B1B3B]/20 flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B] hover:text-[#F5F3EF] transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                  </button>
-                </div>
-              </div>
+              <span className="text-[11px] text-[#6A6762]">
+                اسحبي يميناً ويساراً للاستعراض ↔
+              </span>
             </div>
           </div>
 
@@ -284,10 +304,10 @@ export function LiquidGlitchShowcase({
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.product.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: LUXURY_EASE }}
                 className="bg-[#FAF9F6] border border-[#0B1B3B]/12 p-5 sm:p-9 shadow-[0_18px_50px_rgba(11,27,59,0.06)]"
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-[#6A6762]">

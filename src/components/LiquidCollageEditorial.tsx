@@ -317,28 +317,18 @@ export function LiquidCollageEditorial({
           </div>
         </div>
 
-        {/* Mobile-only Chapter Display Title (Desktop renders monumental straddling titles inside the spread) */}
-        <div className="md:hidden mt-5 flex items-baseline justify-between gap-3">
-          <h2 className="font-serif text-3xl font-bold text-[#0B1B3B] leading-[1.3]">
-            {active.monumentalTitle}
-          </h2>
-          <span className="text-[11px] uppercase tracking-[0.22em] text-[#0B1B3B]/55 font-medium shrink-0" dir="ltr">
-            {active.verticalAccent}
-          </span>
-        </div>
-
-        {/* Overlapping 3-Frame Editorial Museum Spread (Compact 1+2 Bento Grid on Mobile, Identical Museum Spread on Desktop) */}
+        {/* Overlapping 3-Frame Editorial Museum Spread — Identical Museum Composition on Mobile & Desktop */}
         <div
-          className="relative mt-5 sm:mt-8 md:mt-10 md:h-[520px] lg:h-[585px] grid grid-cols-2 md:block gap-3 md:gap-6"
+          className="relative mt-6 sm:mt-8 md:mt-10 h-[335px] sm:h-[460px] md:h-[520px] lg:h-[585px] block"
           style={{ filter: `url(#${filterId})` }}
         >
-          {/* Frame 1 (Right Tall Primary Editorial Plate — Full Height on Desktop, Bottom-Right Tile on Mobile) */}
+          {/* Frame 1 (Right Tall Primary Editorial Plate) */}
           <div
             ref={primaryFrameRef}
             onClick={() =>
               onNavigate({ type: 'category', slug: active.categorySlug })
             }
-            className="order-2 md:order-none relative md:absolute md:top-0 md:right-[6.5%] md:w-[36.5%] aspect-[3/3.9] md:aspect-auto md:h-[94%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
+            className="absolute top-0 right-[5%] md:right-[6.5%] w-[38.5%] md:w-[36.5%] h-[93%] md:h-[94%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
           >
             <EditorialImage
               src={active.primaryPhoto}
@@ -352,11 +342,11 @@ export function LiquidCollageEditorial({
           {/* Axis 1: Vertical Display Word Straddling Frame 1's Right Edge (Half Inside, Half Outside) */}
           <div
             aria-hidden="true"
-            className="hidden md:flex absolute top-[17%] right-[6.5%] translate-x-1/2 z-30 pointer-events-none select-none"
+            className="flex absolute top-[14%] md:top-[17%] right-[5%] md:right-[6.5%] translate-x-1/2 z-30 pointer-events-none select-none"
           >
             <div ref={verticalTypeRef} className="will-change-transform">
               <span
-                className="block text-[4.2rem] lg:text-[5.25rem] font-medium tracking-[-0.02em] text-[#0B1B3B] leading-none uppercase"
+                className="block text-[1.9rem] sm:text-[3.2rem] md:text-[4.2rem] lg:text-[5.25rem] font-medium tracking-[-0.02em] text-[#0B1B3B] leading-none uppercase"
                 style={{
                   writingMode: 'vertical-rl',
                   transform: 'rotate(180deg)',
@@ -368,13 +358,13 @@ export function LiquidCollageEditorial({
             </div>
           </div>
 
-          {/* Frame 2 (Center Pure-White Gallery-Matted Plate — Hero Top Card on Mobile, Overlapping Center on Desktop) */}
+          {/* Frame 2 (Center Pure-White Gallery-Matted Plate Overlapping Both Outer Plates) */}
           <div
             ref={centerFrameRef}
             onClick={() =>
               onNavigate({ type: 'category', slug: active.categorySlug })
             }
-            className="order-1 col-span-2 md:order-none md:col-span-1 relative md:absolute md:top-[14%] md:left-1/2 md:-translate-x-1/2 md:w-[31.5%] aspect-[4/4.2] md:aspect-auto md:h-[78%] z-20 bg-white p-2.5 sm:p-4 lg:p-5 shadow-[0_24px_60px_rgba(11,27,59,0.11)] cursor-pointer group will-change-transform"
+            className="absolute top-[13%] md:top-[14%] left-1/2 -translate-x-1/2 w-[35%] md:w-[31.5%] h-[78%] z-20 bg-white p-1.5 sm:p-3.5 md:p-4 lg:p-5 shadow-[0_24px_60px_rgba(11,27,59,0.11)] cursor-pointer group will-change-transform"
           >
             <div className="relative w-full h-full bg-[#ECE8E0] overflow-hidden">
               <EditorialImage
@@ -387,13 +377,13 @@ export function LiquidCollageEditorial({
             </div>
           </div>
 
-          {/* Frame 3 (Left Offset Warm Editorial Plate — Bottom-Left Tile on Mobile, Left Plate on Desktop) */}
+          {/* Frame 3 (Left Offset Warm Editorial Plate) */}
           <div
             ref={secondaryFrameRef}
             onClick={() =>
               onNavigate({ type: 'category', slug: active.categorySlug })
             }
-            className="order-3 md:order-none relative md:absolute md:top-[9%] md:left-[6%] md:w-[31%] aspect-[3/3.9] md:aspect-auto md:h-[77%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
+            className="absolute top-[9%] left-[4%] md:left-[6%] w-[34%] md:w-[31%] h-[76%] md:h-[77%] z-10 overflow-hidden bg-[#EAE6DE] cursor-pointer group will-change-transform"
           >
             <EditorialImage
               src={active.secondaryPhoto}
@@ -408,9 +398,9 @@ export function LiquidCollageEditorial({
           <div
             ref={horizontalTypeRef}
             aria-hidden="true"
-            className="hidden md:block absolute bottom-[5.5%] left-[5.5%] z-30 pointer-events-none select-none will-change-transform"
+            className="block absolute bottom-[4%] md:bottom-[5.5%] left-[4%] md:left-[5.5%] z-30 pointer-events-none select-none will-change-transform"
           >
-            <span className="font-serif text-[3.8rem] lg:text-[4.85rem] font-semibold tracking-tight text-[#0B1B3B] leading-[0.95]">
+            <span className="font-serif text-[2.25rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.85rem] font-semibold tracking-tight text-[#0B1B3B] leading-[0.95] drop-shadow-[0_2px_10px_rgba(245,243,239,0.55)] md:drop-shadow-none">
               {active.monumentalTitle}
             </span>
           </div>

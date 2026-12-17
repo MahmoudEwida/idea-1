@@ -231,6 +231,10 @@ void main(){
   float wc = 1.0 / pow(0.02 + dot(p - c, p - c), 1.3);
   float wd = 1.0 / pow(0.02 + dot(p - d, p - d), 1.3);
   vec3 col = (u_c0 * wa + u_c1 * wb + u_c2 * wc + u_c3 * wd) / (wa + wb + wc + wd);
+  // Subtle luminous royal-blue studio lighting halo breathing behind the arc
+  vec2 center = vec2(0.5 * asp, 0.56);
+  float halo = exp(-dot(p - center, p - center) * 2.1);
+  col = mix(col, vec3(0.76, 0.85, 0.97), halo * 0.24);
   float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (g - 0.5) / 160.0;
   o = vec4(col, 1.0);
@@ -319,15 +323,17 @@ void main(){
   float colB = sampleGlassBlur(uvB, blurPx).b;
   vec3 through = vec3(colR, colG, colB);
 
-  // Warm alabaster crystal depth & subtle environment reflection matching the glass cube
-  through *= mix(vec3(1.0), vec3(0.96, 0.945, 0.925), 0.32 * lensMask);
+  // Cool sapphire-blue crystal glass tint & subtle environment reflection along left & right edges
+  through *= mix(vec3(1.0), vec3(0.84, 0.90, 0.99), 0.44 * lensMask);
   vec3 refl = env(reflect(rd, n));
-  vec3 glassCol = mix(through, refl, fres * 0.42 * lensMask);
+  vec3 blueCrystal = vec3(0.14, 0.34, 0.72);
+  vec3 glassCol = mix(through, refl, fres * 0.44 * lensMask);
+  glassCol = mix(glassCol, mix(glassCol, blueCrystal, 0.30), lensMask * (0.34 + 0.54 * fres));
 
-  // Soft, diffused glossy glass sheen (never a harsh white line)
+  // Soft, diffused glossy cool-blue glass sheen (never a harsh white line)
   vec3 lightDir = normalize(vec3(-0.3 * sideSign, 0.6, 0.75));
-  float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 18.0);
-  glassCol += vec3(0.98, 0.96, 0.93) * spec * 0.14 * lensMask;
+  float spec = pow(max(dot(reflect(-lightDir, n), -rd), 0.0), 16.0);
+  glassCol += vec3(0.62, 0.80, 1.0) * spec * 0.24 * lensMask;
 
   vec3 finalCol = mix(base, glassCol, lensMask);
   o = vec4(finalCol, 1.0);
@@ -338,7 +344,6 @@ const hex = (h: string): [number, number, number] => {
   return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
 const mixC = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
-const wrap = (x: number, n: number) => x - n * Math.round(x / n);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const easeInOutQuart = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 const ssf = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -520,10 +525,12 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, pw, ph, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindTexture(gl.TEXTURE_2D, null);
     const k = clamp(H / 900, 0.4, 1.3);
-    let h = clamp(H * 0.444, 200, 520);
+    const isMobile = W <= 900;
+    let h = clamp(H * (isMobile ? 0.42 : 0.444), 200, 520);
     if (h * RATIO > W * 0.62) h = (W * 0.62) / RATIO;
     const w = h * RATIO;
-    sizes = { w, h, pitch: w + GAP * k, top: Math.max(H * 0.2145, 70), k: h / 400, r: RADIUS * k, rise: H * 0.035 };
+    const top = isMobile ? Math.max(H * 0.26, 152) : Math.max(H * 0.2145, 70);
+    sizes = { w, h, pitch: w + GAP * k, top, k: h / 400, r: RADIUS * k, rise: H * 0.035 };
   };
 
   const gridRect = (i: number) => {
@@ -570,9 +577,11 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     return [l[0] + (g[0] + (u - 0.5) * g[2] - l[0]) * grid, l[1] + (g[1] + (v - 0.5) * g[3] - l[1]) * grid];
   };
 
+  const maxPos = Math.max(0, N - 1);
+  // Bounded linear arc offsets (no infinite wrap-around loop)
   const offsets = (i: number) => {
-    const base = wrap(i - pos, N);
-    return [base - N, base, base + N].filter((d) => Math.abs(d) < Math.min(VISIBLE, N / 2));
+    const d = i - pos;
+    return Math.abs(d) < VISIBLE ? [d] : [];
   };
 
   const inQuad = (px: number, py: number, i: number, d: number) => {
@@ -598,13 +607,15 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
   // ── drawing ──
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const rawDt = Math.max(0, (now - last) / 1000);
+    const dt = Math.min(0.05, rawDt);
     last = now;
     time += dt;
-    introT += dt;
+    introT += Math.min(0.25, rawDt);
 
-    // motion
+    // Bounded motion (clamped 0..maxPos with soft edge bounce-back, no infinite loop)
     if (!dragging && target !== null) {
+      target = clamp(target, 0, maxPos);
       pos += (target - pos) * (1 - Math.exp(-7 * dt));
       vel = 0;
       if (Math.abs(target - pos) < 0.002) { pos = target; target = null; }
@@ -612,7 +623,18 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
       const wSnap = 1 - clamp((Math.abs(vel) - 0.3) / 0.9, 0, 1);
       pos += vel * dt;
       vel *= Math.exp(-FRICTION * dt);
-      pos += (Math.round(pos + vel * 0.15) - pos) * (1 - Math.exp(-SNAP * dt)) * wSnap;
+      if (pos < 0) {
+        vel *= Math.exp(-12 * dt);
+        pos += (0 - pos) * (1 - Math.exp(-14 * dt));
+        if (pos < -0.24) { pos = -0.24; vel = 0; }
+      } else if (pos > maxPos) {
+        vel *= Math.exp(-12 * dt);
+        pos += (maxPos - pos) * (1 - Math.exp(-14 * dt));
+        if (pos > maxPos + 0.24) { pos = maxPos + 0.24; vel = 0; }
+      } else {
+        const snapTo = clamp(Math.round(pos + vel * 0.15), 0, maxPos);
+        pos += (snapTo - pos) * (1 - Math.exp(-SNAP * dt)) * wSnap;
+      }
       if (Math.abs(vel) < 0.002) vel = 0;
     }
     if (dragging) dragVel *= Math.exp(-6 * dt);
@@ -626,20 +648,21 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     par.x += (pt.x - par.x) * (1 - Math.exp(-5 * dt));
     par.y += (pt.y - par.y) * (1 - Math.exp(-5 * dt));
 
-    const nowActive = ((Math.round(pos) % N) + N) % N;
+    const clampedPos = clamp(pos, 0, maxPos);
+    const nowActive = clamp(Math.round(clampedPos), 0, maxPos);
     if (nowActive !== active) { active = nowActive; opts.onActive?.(active); }
-    opts.onProgress?.((((pos % N) + N) % N) / N);
+    opts.onProgress?.(maxPos > 0 ? clampedPos / maxPos : 0);
 
     const h = pointer.inside && !dragging && Math.abs(vel) < 2 ? hit(pointer.x, pointer.y) : -1;
     if (h !== hover) { hover = h; opts.onHover?.(h < 0 ? null : h); }
     for (let i = 0; i < N; i++) hov[i] += ((i === hover ? 1 : 0) - hov[i]) * (1 - Math.exp(-(i === hover ? 6 : 9) * dt));
 
-    // PASS 1: Render drifting alabaster gradient + poster cards into offscreen sceneFbo
+    // PASS 1: Render drifting blue-luminous alabaster gradient + poster cards into offscreen sceneFbo
     gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.disable(gl.BLEND);
-    const f = Math.floor(pos), t = pos - f;
-    const A = palettes[((f % N) + N) % N], B = palettes[(((f + 1) % N) + N) % N];
+    const f = Math.floor(clampedPos), t = clampedPos - f;
+    const A = palettes[f], B = palettes[Math.min(maxPos, f + 1)];
     const ease = t * t * (3 - 2 * t);
     bgCols = A.map((c, q) => mixC(c, B[q], ease));
     const [c0, c1, c2, c3] = bgCols;
@@ -667,11 +690,11 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     order.sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
     const show = new Array<boolean>(N).fill(false);
     for (const { i, d } of order) {
-      const delay = Math.min(Math.abs(d), 6) * 0.12 + (i === active ? 0 : 0.05);
-      const p = easeInOutQuart(clamp((introT - delay) / (INTRO - 1.2), 0, 1));
+      const delay = Math.min(Math.abs(d), 4) * 0.06 + (i === active ? 0 : 0.03);
+      const p = easeInOutQuart(clamp((introT - delay) / 0.75, 0, 1));
       const g = gridRect(i);
       gl.uniform1f(card.u("u_d"), d);
-      gl.uniform1f(card.u("u_scale"), 0.5 + 0.5 * p);
+      gl.uniform1f(card.u("u_scale"), 0.72 + 0.28 * p);
       gl.uniform1f(card.u("u_alpha"), p);
       gl.uniform4f(card.u("u_gridRect"), g[0], g[1], g[2], g[3]);
       const gnx = (g[0] - W / 2) / (W / 2), gny = (g[1] - H / 2) / (H / 2);
@@ -706,18 +729,18 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
         gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       }
       show[i] = true;
-      // Label tracking matches tightened edge curve cleanly
+      // Label fades in ONLY when the card approaches the center (invisible on scrolling side abayas)
       const el = labels[i];
-      const fr = ssf(0.76, 1.06, edgeCard) * (1 - grid) * (1.0 + live * 2.4) * k;
-      el.style.textShadow = fr > 0.25 ? `${fr}px 0 rgba(168,118,92,.65), ${-fr}px 0 rgba(122,117,109,.55)` : "none";
+      el.style.textShadow = "none";
       if (grid < 0.5) {
         const c = point(i, d, 0, 0);
         const c2 = point(i, d, 1, 0);
         const ang = Math.atan2(c2[1] - c[1], c2[0] - c[0]);
+        const centerFade = 1 - ssf(0.06, 0.34, Math.abs(d));
         el.style.transformOrigin = "0 100%";
         el.style.maxWidth = `${Math.max(40, w)}px`;
-        el.style.opacity = String(p * (1 - grid * 2));
-        el.style.transform = `translate3d(${c[0]}px, ${c[1] - 6}px, 0) translateY(-100%) rotate(${ang}rad)`;
+        el.style.opacity = String((p * (1 - grid * 2) * centerFade).toFixed(3));
+        el.style.transform = `translate3d(${c[0]}px, ${c[1] - 8}px, 0) translateY(-100%) rotate(${ang}rad)`;
       } else {
         const lh = (labelH[i] ||= el.offsetHeight || 14);
         const flip = g[0] > W * 0.78;
@@ -767,8 +790,13 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     const now = performance.now();
     moved += Math.abs(dx);
     if (view === "list" && moved > 6) {
-      pos -= dx / sizes.pitch;
-      const inst = (-dx / sizes.pitch) / Math.max((now - lastT) / 1000, 0.008);
+      let stepDelta = -dx / sizes.pitch;
+      // Soft edge resistance past the first or last card (no infinite loop)
+      if ((pos <= 0 && stepDelta < 0) || (pos >= maxPos && stepDelta > 0)) {
+        stepDelta *= 0.22;
+      }
+      pos = clamp(pos + stepDelta, -0.26, maxPos + 0.26);
+      const inst = stepDelta / Math.max((now - lastT) / 1000, 0.008);
       dragVel += (inst - dragVel) * 0.35;
     }
     lastX = e.clientX; lastT = now;
@@ -781,12 +809,13 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     if (moved <= 6) {
       const i = downIndex;
       if (i < 0) return;
-      const isCentre = i === ((Math.round(pos) % N) + N) % N;
-      if (view === "grid") { setView("list"); opts.onView?.("list"); target = pos + wrap(i - pos, N); }
+      const isCentre = i === clamp(Math.round(pos), 0, maxPos);
+      if (view === "grid") { setView("list"); opts.onView?.("list"); target = clamp(i, 0, maxPos); }
       else if (isCentre) opts.onOpen?.(i);
-      else target = pos + wrap(i - pos, N);
+      else target = clamp(i, 0, maxPos);
     } else {
       vel = clamp(performance.now() - lastT > 90 ? 0 : dragVel, -14, 14);
+      if ((pos <= 0 && vel < 0) || (pos >= maxPos && vel > 0)) vel = 0;
     }
   };
   const onLeave = () => { pointer.inside = false; };
@@ -795,8 +824,9 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     if (view !== "list") return;
     const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey;
     if (!isHorizontal) return;
-    e.preventDefault();
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if ((pos <= 0.01 && d < 0) || (pos >= maxPos - 0.01 && d > 0)) return;
+    e.preventDefault();
     target = null;
     vel = clamp(vel + d * 0.012, -12, 12);
   };
@@ -807,7 +837,7 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     else return;
     e.preventDefault();
   };
-  function step(by: number) { target = Math.round(pos) + by; }
+  function step(by: number) { target = clamp(Math.round(pos) + by, 0, maxPos); }
   function setView(v: CarouselView) { view = v; if (v === "grid") { vel = 0; target = null; } }
 
   host.addEventListener("pointerdown", onDown);
@@ -846,7 +876,7 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
     },
     setView,
     setTone() {},
-    goTo(i) { target = pos + wrap(i - pos, N); },
+    goTo(i) { target = clamp(i, 0, maxPos); },
     step,
   };
 }
