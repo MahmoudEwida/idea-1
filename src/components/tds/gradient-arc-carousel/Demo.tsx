@@ -1,97 +1,100 @@
 import { GradientArcCarousel, type CarouselItem } from "./GradientArcCarousel";
-import look15Knit from "../../../assets/images/runway_look_15_clean_1797313127333.jpg";
-import look16Crimson from "../../../assets/images/runway_look_16_crimson_1797309427004.jpg";
-import look17Ivory from "../../../assets/images/runway_look_17_ivory_1797309426887.jpg";
-import look18Camel from "../../../assets/images/runway_look_18_camel_1797309429519.jpg";
-import look19Modest from "../../../assets/images/runway_look_19_modest_1797314042465.jpg";
-import modestBridal from "../../../assets/images/modest_bridal_couture_1797314040346.jpg";
-import modestTailoring from "../../../assets/images/modest_tailoring_editorial_1797314039549.jpg";
-import modestLinen from "../../../assets/images/modest_resort_linen_1797314042881.jpg";
-import modestEvening from "../../../assets/images/modest_evening_silk_1797314041777.jpg";
+import { ATHBAH_ASSETS } from "../../../data/athbahData";
 
-// Defined outside the component so the list is the exact same reference on every render.
-// All 9 cards are bundled, modest quiet-luxury couture photographs matching Maison Sélène's palette.
-const ITEMS: CarouselItem[] = [
+interface AthbahCarouselItem extends CarouselItem {
+  productId: string;
+}
+
+const ITEMS: AthbahCarouselItem[] = [
   {
-    src: look15Knit,
-    label: "ARC.01 / KNIT",
-    title: "Sculpted Knit",
-    colors: ["#F4F2EE", "#E6DFD5", "#EFEAE2", "#DDD4C6"],
+    productId: "878623172",
+    src: ATHBAH_ASSETS.lifestyleHaneen02,
+    label: "٠١ · مخمل مكسّر",
+    title: "عباية حنين",
+    colors: ["#F5F3EF", "#E4E6EC", "#ECEAE5", "#D6DBE6"],
   },
   {
-    src: look16Crimson,
-    label: "ARC.02 / CRIMSON",
-    title: "Crimson Wool",
-    colors: ["#F3EFEA", "#E3D5CA", "#ECE5DC", "#D4C2B6"],
+    productId: "808666334",
+    src: ATHBAH_ASSETS.najlaSalon,
+    label: "٠٢ · كريب ملكي",
+    title: "عباية جود",
+    colors: ["#F5F3EF", "#E8E5DF", "#EFECE6", "#DBD6CC"],
   },
   {
-    src: look17Ivory,
-    label: "ARC.03 / IVORY",
-    title: "Ivory Drape",
-    colors: ["#F6F4F0", "#E8E3DA", "#F1EDE6", "#DDD6CA"],
+    productId: "1761926742",
+    src: ATHBAH_ASSETS.lifestyleHanay02,
+    label: "٠٣ · دانتيل يدوي",
+    title: "عباية هناي",
+    colors: ["#F4F2EE", "#E6E2DA", "#EEEAE3", "#D8D3CA"],
   },
   {
-    src: look18Camel,
-    label: "ARC.04 / CAMEL",
-    title: "Biella Camel",
-    colors: ["#F2EDE5", "#E2D5C5", "#ECE4D8", "#D2C1AE"],
+    productId: "912712857",
+    src: ATHBAH_ASSETS.lifestyleDeem02,
+    label: "٠٤ · حواف وردية",
+    title: "عباية ديم",
+    colors: ["#F5F2F0", "#EAE0DE", "#EFE9E6", "#DECED0"],
   },
   {
-    src: look19Modest,
-    label: "ARC.05 / GUIPURE",
-    title: "Calais Lace",
-    colors: ["#F5F2EE", "#E5DFD7", "#EEEAE4", "#D8D0C6"],
+    productId: "1798912966",
+    src: ATHBAH_ASSETS.lifestyleMurooj01,
+    label: "٠٥ · مخمل شتوي",
+    title: "عباية مروج",
+    colors: ["#F3F1ED", "#E2DFD9", "#ECE9E2", "#D5D1C8"],
   },
   {
-    src: modestBridal,
-    label: "ARC.06 / BRIDAL",
-    title: "Bridal Organza",
-    colors: ["#EFECE6", "#DDD4C8", "#E8E1D6", "#C9BEB0"],
+    productId: "1218444662",
+    src: ATHBAH_ASSETS.lifestyleNajd01,
+    label: "٠٦ · جيوب للدوام",
+    title: "عباية نجد",
+    colors: ["#F5F3EF", "#E8E1DF", "#EFEBE8", "#DDD2D0"],
   },
   {
-    src: modestTailoring,
-    label: "ARC.07 / TAILORING",
-    title: "Atelier Suiting",
-    colors: ["#F3F1ED", "#E1DBD2", "#ECE8E1", "#D4CCC1"],
+    productId: "1542860484",
+    src: ATHBAH_ASSETS.lifestyleRahaf02,
+    label: "٠٧ · نص كلوش",
+    title: "عباية رهف",
+    colors: ["#F5F3EE", "#E7E2D8", "#EFECE4", "#D8D1C4"],
   },
   {
-    src: modestLinen,
-    label: "ARC.08 / FLAX",
-    title: "Belgian Flax",
-    colors: ["#F4F1EB", "#E4DBCE", "#EFEAE0", "#D7CCBC"],
+    productId: "118496177",
+    src: ATHBAH_ASSETS.lifestyleHoor02,
+    label: "٠٨ · حواف برغندي",
+    title: "عباية حور",
+    colors: ["#F3F0EC", "#E4D9D5", "#EDE8E2", "#D6C5BF"],
   },
   {
-    src: modestEvening,
-    label: "ARC.09 / EVENING",
-    title: "Espresso Silk",
-    colors: ["#F5F2ED", "#E6DED3", "#EFEAE2", "#D9CFC1"],
+    productId: "2131360432",
+    src: ATHBAH_ASSETS.lifestyleGhina01,
+    label: "٠٩ · شيفون بيج",
+    title: "عباية غنى",
+    colors: ["#F6F3EE", "#E9E0D3", "#F0EAE0", "#DDD0BE"],
   },
 ];
 
 export function GradientArcCarouselDemo({
-  onSelectArchiveLook,
+  onOpenProduct,
   onAbout,
-  onTalk,
+  onShopAll,
 }: {
-  onSelectArchiveLook?: (title: string) => void;
+  onOpenProduct?: (productId: string) => void;
   onAbout?: () => void;
-  onTalk?: () => void;
+  onShopAll?: () => void;
 }) {
   return (
     <section
       id="archive-arc"
-      aria-label="Maison Sélène WebGL Gradient Arc Archive"
-      className="relative z-10 w-full border-b border-[#1A1918]/12"
+      aria-label="أرشيف عبايات عذبة التفاعلي"
+      className="relative z-10 w-full border-b border-[#0B1B3B]/12"
     >
       <GradientArcCarousel
         items={ITEMS}
-        brand="MAISON.ARC"
+        brand="أرشيف عذبة"
         onOpen={(index) => {
           const item = ITEMS[index];
-          if (item) onSelectArchiveLook?.(item.title);
+          if (item) onOpenProduct?.(item.productId);
         }}
         onAbout={onAbout}
-        onTalk={onTalk}
+        onTalk={onShopAll}
       />
     </section>
   );

@@ -1,301 +1,455 @@
-import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
-import { CLOSING_DETAIL_IMAGE, GarmentPiece } from '../data/atelierData';
+import { useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import {
+  AppRoute,
+  ATHBAH_ASSETS,
+  ATHBAH_BLOG_POSTS,
+  ATHBAH_CATEGORIES,
+  ATHBAH_FAQS,
+  BRAND_INFO,
+  CartItem,
+  FOOTER_LINKS,
+} from '../data/athbahData';
 import { EditorialImage } from './EditorialImage';
 
 interface ShowroomFooterProps {
-  presetNote: string;
-  savedPieces: GarmentPiece[];
-  onScrollTo: (sectionId: string) => void;
+  showHomepageSections?: boolean;
+  cartItems: CartItem[];
+  onNavigate: (route: AppRoute) => void;
+  onOpenSizeGuide: () => void;
 }
 
-const BOOKING_EDITS = ['Bridal', 'Tailoring', 'Private Living', 'Full Wardrobe'];
+const REQUEST_EDITS = [
+  'عبايات البليزر',
+  'عبايات الدانتيل',
+  'عبايات شتوية مخمل',
+  'استشارة مقاس ومرد',
+];
 
 export function ShowroomFooter({
-  presetNote,
-  savedPieces,
-  onScrollTo,
+  showHomepageSections = true,
+  cartItems,
+  onNavigate,
+  onOpenSizeGuide,
 }: ShowroomFooterProps) {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [selectedEdit, setSelectedEdit] = useState('Tailoring');
+  const [phone, setPhone] = useState('');
+  const [selectedEdit, setSelectedEdit] = useState(REQUEST_EDITS[0]);
+  const [heightCm, setHeightCm] = useState('');
   const [notes, setNotes] = useState('');
   const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!presetNote) return;
-    const matched = BOOKING_EDITS.find(
-      (item) => item.toLowerCase() === presetNote.toLowerCase()
-    );
-    if (matched) {
-      setSelectedEdit(matched);
-    } else {
-      setNotes(`Requested cloth / look reference: ${presetNote}`);
-    }
-    setConfirmedRef(null);
-  }, [presetNote]);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(ATHBAH_FAQS[0].id);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const code = `MS-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `ATH-${Math.floor(1000 + Math.random() * 9000)}`;
     setConfirmedRef(code);
   };
 
+  const previewFaqs = ATHBAH_FAQS.slice(0, 6);
+  const featuredArticles = ATHBAH_BLOG_POSTS.slice(0, 3);
+
   return (
     <div className="relative z-10 bg-transparent">
-
-      {/* Interactive Private Fitting Booking Section (2-Column Architectural Form) */}
-      <section
-        id="book-fitting"
-        aria-label="Request a Private Fitting"
-        className="w-full bg-transparent py-20 sm:py-28 lg:py-36 px-6 sm:px-10 lg:px-16 border-t border-[#1A1918]/12"
-      >
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20 items-start">
-          {/* Left Column: Headline Stacked Over Horizontal Atelier Detail Photo */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A756D]">
-                Private Appointments
-              </p>
-              <h2 className="mt-3 font-serif text-4xl sm:text-5xl lg:text-[3.7rem] leading-[1.06] text-[#1A1918] font-normal">
-                Book a
-                <br />
-                <span className="italic font-light text-[#433E38]">
-                  private fitting.
-                </span>
-              </h2>
-              <p className="mt-4 text-sm text-[#7A756D] max-w-sm leading-relaxed">
-                Reserve a complimentary ninety-minute consultation in Paris or
-                Milan with our head cutter.
-              </p>
-            </div>
-
-            <div className="mt-10 aspect-[16/10] w-full max-w-md overflow-hidden bg-[#E7E2D9]">
-              <EditorialImage
-                src={CLOSING_DETAIL_IMAGE}
-                alt="Forged tailor shears and mother-of-pearl buttons resting on raw linen"
-                fallbackTone="from-[#E6E0D6] to-[#CFC6B8]"
-                fallbackLabel="Atelier Tools & Haberdashery"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-
-          {/* Right Column: Minimalist Bottom-Border Architectural Form */}
-          <div className="lg:col-span-7 lg:pt-4">
-            {confirmedRef ? (
-              <div className="py-12 px-8 border border-[#1A1918]/12 bg-[#EFECE6]/70">
-                <div className="w-11 h-11 rounded-full bg-[#1A1918] text-[#F4F2EE] flex items-center justify-center">
-                  <Check className="w-4 h-4" />
+      {showHomepageSections && (
+        <>
+          {/* Blog Editorial Preview Strip (Links into all 19 articles) */}
+          <section
+            aria-label="أدلة ومدونة عذبة"
+            className="w-full bg-[#F5F3EF] py-20 sm:py-24 px-6 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
+          >
+            <div className="max-w-7xl mx-auto">
+              <div className="flex flex-wrap items-end justify-between gap-4 pb-8 border-b border-[#0B1B3B]/10">
+                <div>
+                  <p className="text-xs text-[#6A6762]">
+                    مدونة عذبة · ١٩ دليلاً ومقالاً متخصصاً
+                  </p>
+                  <h2 className="mt-1 font-serif text-3xl sm:text-5xl font-bold text-[#0B1B3B]">
+                    دليلكِ لاختيار العباية المثالية
+                  </h2>
                 </div>
-                <p className="mt-6 text-[10px] uppercase tracking-[0.22em] text-[#7A756D] tabular-nums">
-                  Fitting Request Received &middot; Ref {confirmedRef}
-                </p>
-                <h3 className="mt-2 font-serif text-3xl sm:text-4xl text-[#1A1918] font-normal">
-                  Thank you,{' '}
-                  <span className="italic font-light">{name || 'Madame'}</span>.
-                </h3>
-                <p className="mt-3 text-sm text-[#7A756D] max-w-md leading-relaxed">
-                  Our Paris salon director will confirm your private{' '}
-                  <span className="text-[#1A1918]">{selectedEdit.toLowerCase()}</span>{' '}
-                  fitting window at{' '}
-                  <span className="text-[#1A1918]">{email}</span> within one
-                  atelier day.
-                </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setConfirmedRef(null);
-                    setName('');
-                    setEmail('');
-                    setNotes('');
-                  }}
-                  className="mt-7 text-[10px] uppercase tracking-[0.18em] text-[#1A1918] border-b border-[#1A1918]/40 pb-1 hover:border-[#1A1918] transition-colors cursor-pointer"
+                  onClick={() => onNavigate({ type: 'blog' })}
+                  className="text-xs font-semibold text-[#0B1B3B] border-b border-[#0B1B3B] pb-0.5 hover:opacity-75 transition-opacity cursor-pointer"
                 >
-                  Submit another request
+                  عرض جميع المقالات (١٩)
                 </button>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-8">
-                {savedPieces.length > 0 && (
-                  <div className="px-4 py-3 bg-[#ECE9E3] border border-[#1A1918]/10 text-xs text-[#7A756D]">
-                    <span className="text-[#1A1918] font-medium tabular-nums">
-                      {savedPieces.length}{' '}
-                      {savedPieces.length === 1 ? 'piece' : 'pieces'}
-                    </span>{' '}
-                    from your Fitting Selection will automatically be attached
-                    to this consultation request.
-                  </div>
-                )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <label className="block">
-                    <span className="block text-[10px] uppercase tracking-[0.18em] text-[#7A756D] mb-2">
-                      Your Name
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Claire de Montfort"
-                      className="w-full py-3 bg-transparent border-0 border-b border-[#1A1918]/25 text-base text-[#1A1918] placeholder:text-[#7A756D]/50 focus:outline-none focus:border-[#1A1918] transition-colors"
-                    />
-                  </label>
-
-                  <label className="block">
-                    <span className="block text-[10px] uppercase tracking-[0.18em] text-[#7A756D] mb-2">
-                      Email Address
-                    </span>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="claire@domain.com"
-                      className="w-full py-3 bg-transparent border-0 border-b border-[#1A1918]/25 text-base text-[#1A1918] placeholder:text-[#7A756D]/50 focus:outline-none focus:border-[#1A1918] transition-colors"
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-[#7A756D] mb-3.5">
-                    Select Edit
-                  </span>
-                  <div className="flex flex-wrap gap-2.5">
-                    {BOOKING_EDITS.map((item) => {
-                      const active = selectedEdit === item;
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => setSelectedEdit(item)}
-                          className={`px-5 py-2.5 rounded-full text-[10px] uppercase tracking-[0.16em] border transition-colors duration-200 cursor-pointer ${
-                            active
-                              ? 'bg-[#1A1918] text-[#F4F2EE] border-[#1A1918]'
-                              : 'bg-transparent text-[#1A1918] border-[#1A1918]/20 hover:border-[#1A1918]'
-                          }`}
-                        >
-                          {item}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <label className="block">
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-[#7A756D] mb-2">
-                    Notes &amp; Preferred Cloths
-                  </span>
-                  <textarea
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Share your preferred salon (Paris or Milan), season, or cloth preferences..."
-                    className="w-full py-3 bg-transparent border-0 border-b border-[#1A1918]/25 text-base text-[#1A1918] placeholder:text-[#7A756D]/50 focus:outline-none focus:border-[#1A1918] transition-colors resize-none"
-                  />
-                </label>
-
-                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <span className="text-[11px] text-[#7A756D]">
-                    Paris &middot; Milan &middot; Private Trunk Visits
-                  </span>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#1A1918] text-[#F4F2EE] text-[10px] uppercase tracking-[0.18em] font-medium hover:bg-[#312F2C] transition-colors duration-200 cursor-pointer"
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+                {featuredArticles.map((post) => (
+                  <article
+                    key={post.slug}
+                    onClick={() =>
+                      onNavigate({ type: 'article', slug: post.slug })
+                    }
+                    className="group cursor-pointer flex flex-col"
                   >
-                    <span>Request a Fitting</span>
+                    <div className="aspect-[4/3] overflow-hidden bg-[#ECE9E3] border border-[#0B1B3B]/10">
+                      <EditorialImage
+                        src={post.coverImage}
+                        alt={post.cleanTitle}
+                        fallbackTone="from-[#EAE6DF] to-[#D4CEC4]"
+                        fallbackLabel={post.topic}
+                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <p className="mt-4 text-xs text-[#6A6762]">
+                      {post.topic} &middot; {post.datePublished} &middot;{' '}
+                      {post.readTimeMinutes} دقائق قراءة
+                    </p>
+                    <h3 className="mt-2 font-serif text-2xl font-bold text-[#0B1B3B] leading-snug group-hover:opacity-75 transition-opacity">
+                      {post.cleanTitle}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#5C5954] leading-relaxed line-clamp-2">
+                      {post.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ Quick Preview + Sizing Concierge Form */}
+          <section
+            id="book-fitting"
+            aria-label="الأسئلة الشائعة واستشارة المقاس"
+            className="w-full bg-transparent py-20 sm:py-28 px-6 sm:px-10 lg:px-16 border-b border-[#0B1B3B]/12"
+          >
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
+              {/* Right Column (RTL Start): Top FAQs Accordion */}
+              <div className="lg:col-span-6">
+                <p className="text-xs text-[#6A6762]">
+                  كل ما تريدين معرفته عن عذبة
+                </p>
+                <h2 className="mt-2 font-serif text-3xl sm:text-5xl font-bold text-[#0B1B3B]">
+                  الأسئلة الشائعة
+                </h2>
+
+                <div className="mt-8 divide-y divide-[#0B1B3B]/12 border-t border-b border-[#0B1B3B]/12">
+                  {previewFaqs.map((faq) => {
+                    const isOpen = openFaqId === faq.id;
+                    return (
+                      <div key={faq.id} className="py-4">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenFaqId(isOpen ? null : faq.id)
+                          }
+                          aria-expanded={isOpen}
+                          className="w-full flex items-center justify-between gap-4 text-right cursor-pointer"
+                        >
+                          <span className="text-sm sm:text-base font-semibold text-[#111622]">
+                            {faq.question}
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-[#0B1B3B] shrink-0 transition-transform duration-300 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="pt-3 text-sm text-[#5C5954] leading-relaxed">
+                            <p>{faq.answer}</p>
+                            {faq.relatedArticleSlug && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onNavigate({
+                                    type: 'article',
+                                    slug: faq.relatedArticleSlug!,
+                                  })
+                                }
+                                className="mt-2 text-xs font-semibold text-[#0B1B3B] border-b border-[#0B1B3B]/40 pb-0.5 hover:border-[#0B1B3B] cursor-pointer"
+                              >
+                                اقرئي الدليل الكامل
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ type: 'static', slug: 'faq' })}
+                    className="text-xs font-semibold text-[#0B1B3B] border-b border-[#0B1B3B] pb-0.5 cursor-pointer"
+                  >
+                    عرض جميع الأسئلة الشائعة (٢٥ سؤالاً)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenSizeGuide}
+                    className="text-xs text-[#6A6762] hover:text-[#0B1B3B] cursor-pointer"
+                  >
+                    فتح جدول المقاسات التفصيلي
                   </button>
                 </div>
-              </form>
-            )}
+              </div>
+
+              {/* Left Column (RTL End): Sizing & Custom Order Concierge Form */}
+              <div className="lg:col-span-6 bg-[#FAF9F6] border border-[#0B1B3B]/12 p-7 sm:p-10">
+                <p className="text-xs text-[#6A6762]">
+                  مساعدة اختيار المقاس والتفصيل
+                </p>
+                <h3 className="mt-2 font-serif text-3xl sm:text-4xl font-bold text-[#0B1B3B]">
+                  اطلبي استشارة مقاسكِ
+                </h3>
+                <p className="mt-2 text-sm text-[#5C5954] leading-relaxed">
+                  محتارة بين طولين أو بين الكريب الملكي والندى الكوري؟ أرسلي
+                  طولكِ وتفصيلكِ المفضّل وسيتواصل معكِ فريق عذبة فوراً.
+                </p>
+
+                {confirmedRef ? (
+                  <div className="mt-8 p-6 bg-[#F5F3EF] border border-[#0B1B3B]/15">
+                    <div className="w-10 h-10 rounded-full bg-[#0B1B3B] text-[#F5F3EF] flex items-center justify-center">
+                      <Check className="w-4 h-4" />
+                    </div>
+                    <p className="mt-4 text-xs text-[#6A6762] tabular-nums">
+                      تم استلام طلب الاستشارة · رقم المرجع {confirmedRef}
+                    </p>
+                    <h4 className="mt-1 font-serif text-2xl font-bold text-[#0B1B3B]">
+                      أهلاً بكِ يا {name || 'غاليتنا'}
+                    </h4>
+                    <p className="mt-2 text-sm text-[#5C5954] leading-relaxed">
+                      سيتواصل معكِ فريق خدمة عميلات عذبة على الرقم{' '}
+                      <span className="font-semibold text-[#0B1B3B]" dir="ltr">
+                        {phone}
+                      </span>{' '}
+                      لمساعدتكِ في اختيار المقاس المثالي لتشكيلة {selectedEdit}.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmedRef(null);
+                        setName('');
+                        setPhone('');
+                        setHeightCm('');
+                        setNotes('');
+                      }}
+                      className="mt-5 text-xs font-semibold text-[#0B1B3B] border-b border-[#0B1B3B] pb-0.5 cursor-pointer"
+                    >
+                      إرسال استشارة جديدة
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="mt-7 space-y-6">
+                    {cartItems.length > 0 && (
+                      <div className="px-4 py-3 bg-[#ECE9E3] border border-[#0B1B3B]/10 text-xs text-[#5C5954]">
+                        لديكِ{' '}
+                        <span className="font-semibold text-[#0B1B3B] tabular-nums">
+                          {cartItems.reduce((s, i) => s + i.quantity, 0)} قطع
+                        </span>{' '}
+                        في سلتكِ — سيراجعها فريقنا مع استشارتكِ تلقائياً.
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <label className="block">
+                        <span className="block text-xs text-[#6A6762] mb-1.5">
+                          الاسم الكريم
+                        </span>
+                        <input
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="مثال: سارة العتيبي"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="block text-xs text-[#6A6762] mb-1.5">
+                          رقم الجوال (واتساب)
+                        </span>
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="05XXXXXXXX"
+                          dir="ltr"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] text-right focus:outline-none focus:border-[#0B1B3B]"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <span className="block text-xs text-[#6A6762] mb-2.5">
+                        نوع الاستشارة أو التشكيلة
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {REQUEST_EDITS.map((item) => {
+                          const active = selectedEdit === item;
+                          return (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => setSelectedEdit(item)}
+                              className={`px-4 py-2 rounded-full text-xs border transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-[#0B1B3B] text-[#F5F3EF] border-[#0B1B3B]'
+                                  : 'bg-transparent text-[#111622] border-[#0B1B3B]/20 hover:border-[#0B1B3B]'
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                      <label className="block sm:col-span-1">
+                        <span className="block text-xs text-[#6A6762] mb-1.5">
+                          طولكِ بالسنتيمتر
+                        </span>
+                        <input
+                          type="text"
+                          value={heightCm}
+                          onChange={(e) => setHeightCm(e.target.value)}
+                          placeholder="مثال: 162 سم"
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
+                        />
+                      </label>
+
+                      <label className="block sm:col-span-2">
+                        <span className="block text-xs text-[#6A6762] mb-1.5">
+                          ملاحظات القصة أو إضافة المرد الداخلي
+                        </span>
+                        <input
+                          type="text"
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          placeholder="مثال: أرتدي حذاء مسطح، أرغب بإضافة مرد..."
+                          className="w-full py-2.5 bg-transparent border-0 border-b border-[#0B1B3B]/25 text-sm text-[#111622] focus:outline-none focus:border-[#0B1B3B]"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                      <span className="text-xs text-[#6A6762]">
+                        دعم على مدار الساعة · شحن مجاني لجميع مدن المملكة
+                      </span>
+                      <button
+                        type="submit"
+                        className="px-7 py-3 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-xs font-semibold hover:bg-[#142B59] transition-colors cursor-pointer"
+                      >
+                        إرسال طلب الاستشارة
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Trust Guarantees Strip */}
+      <div className="w-full bg-[#ECE9E3] border-t border-[#0B1B3B]/10 py-8 px-6 sm:px-10 lg:px-16">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 text-center sm:text-right">
+          <div>
+            <p className="text-sm font-semibold text-[#0B1B3B]">
+              شحن مجاني لجميع مدن المملكة
+            </p>
+            <p className="mt-1 text-xs text-[#6A6762]">
+              اختاري شركة الشحن المناسبة لكِ عند إتمام الطلب (٣ إلى ١٠ أيام)
+            </p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-[#0B1B3B]">
+              خامة مختارة وخياطة متقنة
+            </p>
+            <p className="mt-1 text-xs text-[#6A6762]">
+              كريب ملكي، ندى كوري، ومخمل فاخر — كل عباية تُفصّل على طولكِ مع طرحة مرفقة
+            </p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-[#0B1B3B]">
+              دفع مرن ودعم متواصل 24/7
+            </p>
+            <p className="mt-1 text-xs text-[#6A6762]">
+              مدى · Apple Pay · البطاقة الائتمانية · تقسيط تابي وتمارا بدون فوائد
+            </p>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Architectural Deep Espresso Charcoal Footer */}
-      <footer className="w-full bg-[#1E1D1B] text-[#F4F2EE] pt-16 sm:pt-20 pb-12 px-6 sm:px-10 lg:px-16 border-t border-[#F4F2EE]/10">
+      {/* Deep Midnight Navy Brand Footer with ALL 8 Footer Links from MIGRATION_BRIEF.md */}
+      <footer className="w-full bg-[#0B1B3B] text-[#F5F3EF] pt-16 sm:pt-20 pb-12 px-6 sm:px-10 lg:px-16 border-t border-[#F5F3EF]/12">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-[#F4F2EE]/12">
-            {/* Left Brand Manifesto */}
-            <div className="md:col-span-5">
-              <p className="font-serif text-2xl tracking-[0.12em] uppercase text-[#F4F2EE]">
-                Maison Sélène
-              </p>
-              <p className="mt-4 font-serif italic font-light text-lg text-[#F4F2EE]/75 max-w-sm leading-relaxed">
-                Cut individually to the woman who wears it—quiet luxury crafted
-                slowly by hand in Paris.
-              </p>
-            </div>
-
-            {/* 3 Clean Uppercase Link Columns */}
-            <div className="md:col-span-2 flex flex-col gap-2.5">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#F4F2EE]/45 mb-1">
-                House
-              </p>
-              {[
-                { id: 'hero', label: 'Lookbook' },
-                { id: 'collections', label: 'Collections' },
-                { id: 'craft', label: 'Craftsmanship' },
-                { id: 'fabrics', label: 'Cloth Library' },
-                { id: 'process', label: 'Process' },
-              ].map((link) => (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => onScrollTo(link.id)}
-                  className="text-left text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/70 hover:text-[#F4F2EE] transition-colors cursor-pointer w-fit"
-                >
-                  {link.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="md:col-span-3 flex flex-col gap-2.5">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#F4F2EE]/45 mb-1">
-                Salons
-              </p>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/80">
-                14 Rue Saint-Honoré, Paris
-              </p>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/60">
-                Via Brera 28, Milano
-              </p>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/50 pt-1">
-                Tue – Sat &middot; 10:00 – 19:00
-              </p>
-            </div>
-
-            <div className="md:col-span-2 flex flex-col gap-2.5">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#F4F2EE]/45 mb-1">
-                Concierge
-              </p>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-[#F5F3EF]/14">
+            {/* Brand Logo & Story */}
+            <div className="md:col-span-4">
               <button
                 type="button"
-                onClick={() => onScrollTo('book-fitting')}
-                className="text-left text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/70 hover:text-[#F4F2EE] transition-colors cursor-pointer w-fit"
+                onClick={() => onNavigate({ type: 'home' })}
+                aria-label="عذبة — الصفحة الرئيسية"
+                className="inline-flex items-center cursor-pointer hover:opacity-85 transition-opacity -my-4"
               >
-                Book Fitting
+                <img
+                  src={ATHBAH_ASSETS.logoLight}
+                  alt="شعار عذبة"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-28 sm:h-32 w-auto object-contain"
+                />
               </button>
-              <a
-                href="mailto:atelier@maisonselene.paris"
-                className="text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/70 hover:text-[#F4F2EE] transition-colors w-fit"
-              >
-                Email Salon
-              </a>
-              <button
-                type="button"
-                onClick={() => onScrollTo('hero')}
-                className="text-left text-[11px] uppercase tracking-[0.14em] text-[#F4F2EE]/55 hover:text-[#F4F2EE] transition-colors cursor-pointer w-fit"
-              >
-                Back to Top
-              </button>
+              <p className="mt-5 text-sm text-[#F5F3EF]/75 max-w-sm leading-relaxed">
+                {BRAND_INFO.description}
+              </p>
+            </div>
+
+            {/* Categories Column (All 8 Category Pages) */}
+            <div className="md:col-span-4">
+              <p className="text-xs font-semibold text-[#F5F3EF]/50 mb-4">
+                أقسام العبايات
+              </p>
+              <div className="grid grid-cols-2 gap-y-2.5 gap-x-4">
+                {ATHBAH_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    onClick={() =>
+                      onNavigate({ type: 'category', slug: cat.slug })
+                    }
+                    className="text-right text-xs text-[#F5F3EF]/78 hover:text-[#F5F3EF] transition-colors cursor-pointer w-fit"
+                  >
+                    {cat.shortTitle}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Required 8 Footer Links from MIGRATION_BRIEF.md */}
+            <div className="md:col-span-4">
+              <p className="text-xs font-semibold text-[#F5F3EF]/50 mb-4">
+                روابط تهمّكِ
+              </p>
+              <div className="grid grid-cols-2 gap-y-2.5 gap-x-4">
+                {FOOTER_LINKS.map((link, idx) => (
+                  <button
+                    key={`${link.label}-${idx}`}
+                    type="button"
+                    onClick={() => onNavigate(link.route)}
+                    className="text-right text-xs text-[#F5F3EF]/78 hover:text-[#F5F3EF] transition-colors cursor-pointer w-fit"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] uppercase tracking-[0.16em] text-[#F4F2EE]/40">
-            <p>&copy; {new Date().getFullYear()} Maison Sélène Paris</p>
-            <p>Haute Couture &middot; Sur Mesure</p>
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F5F3EF]/55">
+            <p>© ٢٠٢٦ عذبة للعبايات (Athbah Abaya) — جميع الحقوق محفوظة</p>
+            <p>مدى · Apple Pay · تابي · تمارا · الشحن مجاني داخل المملكة</p>
           </div>
         </div>
       </footer>

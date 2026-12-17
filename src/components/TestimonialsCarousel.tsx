@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { LUXURY_EASE, TESTIMONIALS } from '../data/atelierData';
+import { ATHBAH_TESTIMONIALS, LUXURY_EASE } from '../data/athbahData';
 import { EditorialImage } from './EditorialImage';
 
 export function TestimonialsCarousel() {
   const [index, setIndex] = useState(0);
-  const total = TESTIMONIALS.length;
-  const active = TESTIMONIALS[index];
+  const total = ATHBAH_TESTIMONIALS.length;
+  const active = ATHBAH_TESTIMONIALS[index];
 
   const prev = () => setIndex((i) => (i - 1 + total) % total);
   const next = () => setIndex((i) => (i + 1) % total);
@@ -16,17 +16,17 @@ export function TestimonialsCarousel() {
 
   return (
     <section
-      aria-label="Client Stories"
-      className="relative z-10 w-full bg-[#1E1D1B] text-[#F4F2EE] py-24 sm:py-32 lg:py-40 px-6 sm:px-10 lg:px-16 overflow-hidden"
+      aria-label="آراء عميلات عذبة"
+      className="relative z-10 w-full bg-[#0B1B3B] text-[#F5F3EF] py-24 sm:py-32 lg:py-36 px-6 sm:px-10 lg:px-16 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center">
-        {/* Left Column: Framed Vertical Client Portrait with Scale Cross-Fade */}
+        {/* Right Column (RTL Start): Framed Vertical Editorial Portrait */}
         <div className="lg:col-span-5">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#F4F2EE]/55 mb-5">
-            Client Stories
+          <p className="text-xs text-[#F5F3EF]/60 mb-5">
+            آراء عميلات عذبة الحقيقية
           </p>
 
-          <div className="relative aspect-[3/4] w-full max-w-md mx-auto lg:max-w-none overflow-hidden bg-[#292724] p-2.5 border border-[#F4F2EE]/12">
+          <div className="relative aspect-[3/4] w-full max-w-md mx-auto lg:max-w-none overflow-hidden bg-[#132449] p-2.5 border border-[#F5F3EF]/14">
             <div className="relative w-full h-full overflow-hidden">
               <AnimatePresence initial={false}>
                 <motion.div
@@ -39,7 +39,7 @@ export function TestimonialsCarousel() {
                 >
                   <EditorialImage
                     src={active.portrait}
-                    alt={`${active.client} wearing ${active.garment}`}
+                    alt={`${active.client} — ${active.garment}`}
                     fallbackTone={active.fallbackTone}
                     fallbackLabel={active.client}
                     className="w-full h-full object-cover object-top"
@@ -50,17 +50,16 @@ export function TestimonialsCarousel() {
           </div>
         </div>
 
-        {/* Right Column: Overlapping Ghost-Blur Double-Exposure Quote Transition */}
+        {/* Left Column (RTL End): Ghost-Blur Double-Exposure Quote Dissolve */}
         <div className="lg:col-span-7 flex flex-col justify-between">
           <div>
             <span
               aria-hidden="true"
-              className="block font-serif text-7xl sm:text-8xl leading-none text-[#F4F2EE]/25 select-none -mb-3"
+              className="block font-serif text-7xl sm:text-8xl leading-none text-[#F5F3EF]/25 select-none -mb-3"
             >
-              &ldquo;
+              &laquo;
             </span>
 
-            {/* Dual-mounted overlapping slot creating the exact double-exposure ghost-blur dissolve */}
             <div className="relative min-h-[240px] sm:min-h-[260px]">
               <AnimatePresence initial={false}>
                 <motion.div
@@ -86,59 +85,59 @@ export function TestimonialsCarousel() {
                   }}
                   className="absolute inset-0 flex flex-col justify-center will-change-transform"
                 >
-                  <blockquote className="font-serif font-light text-2xl sm:text-4xl lg:text-[2.6rem] leading-[1.24] tracking-[0.01em] text-[#F4F2EE]">
+                  <blockquote className="font-serif text-2xl sm:text-4xl lg:text-[2.35rem] leading-[1.45] text-[#F5F3EF]">
                     {active.quote}
                   </blockquote>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#F4F2EE] font-medium">
+                  <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span className="text-[#F5F3EF] font-semibold">
                       {active.client}
                     </span>
-                    <span aria-hidden="true" className="text-[#F4F2EE]/35">
+                    <span aria-hidden="true" className="text-[#F5F3EF]/35">
                       &middot;
                     </span>
-                    <span className="text-[#F4F2EE]/60">{active.role}</span>
-                    <span aria-hidden="true" className="text-[#F4F2EE]/35">
+                    <span className="text-[#F5F3EF]/65">{active.role}</span>
+                    <span aria-hidden="true" className="text-[#F5F3EF]/35">
                       &middot;
                     </span>
-                    <span className="text-[#F4F2EE]/55">{active.garment}</span>
+                    <span className="text-[#F5F3EF]/60">{active.garment}</span>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
 
-          {/* Minimalist Circular Prev/Next Flanking Animated Progress Bar */}
-          <div className="mt-10 pt-8 border-t border-[#F4F2EE]/12 flex items-center justify-between gap-6">
+          {/* Circular Prev/Next Controls + Progress Bar */}
+          <div className="mt-10 pt-8 border-t border-[#F5F3EF]/14 flex items-center justify-between gap-6">
             <div className="flex items-center gap-4 flex-1 max-w-xs">
               <button
                 type="button"
                 onClick={prev}
-                aria-label="Previous client story"
-                className="w-10 h-10 rounded-full border border-[#F4F2EE]/22 flex items-center justify-center text-[#F4F2EE] hover:bg-[#F4F2EE] hover:text-[#1E1D1B] transition-colors duration-200 shrink-0 cursor-pointer"
+                aria-label="الرأي السابق"
+                className="w-10 h-10 rounded-full border border-[#F5F3EF]/25 flex items-center justify-center text-[#F5F3EF] hover:bg-[#F5F3EF] hover:text-[#0B1B3B] transition-colors duration-200 shrink-0 cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" />
               </button>
 
-              <div className="flex-1 h-[1.5px] bg-[#F4F2EE]/18 overflow-hidden">
+              <div className="flex-1 h-[1.5px] bg-[#F5F3EF]/20 overflow-hidden">
                 <motion.div
                   animate={{ width: `${progressPercent}%` }}
                   transition={{ duration: 0.65, ease: LUXURY_EASE }}
-                  className="h-full bg-[#F4F2EE]"
+                  className="h-full bg-[#F5F3EF]"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={next}
-                aria-label="Next client story"
-                className="w-10 h-10 rounded-full border border-[#F4F2EE]/22 flex items-center justify-center text-[#F4F2EE] hover:bg-[#F4F2EE] hover:text-[#1E1D1B] transition-colors duration-200 shrink-0 cursor-pointer"
+                aria-label="الرأي التالي"
+                className="w-10 h-10 rounded-full border border-[#F5F3EF]/25 flex items-center justify-center text-[#F5F3EF] hover:bg-[#F5F3EF] hover:text-[#0B1B3B] transition-colors duration-200 shrink-0 cursor-pointer"
               >
-                <ArrowRight className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4" />
               </button>
             </div>
 
-            <span className="text-[10px] uppercase tracking-[0.2em] text-[#F4F2EE]/55 tabular-nums">
+            <span className="text-xs text-[#F5F3EF]/60 tabular-nums" dir="ltr">
               0{index + 1} / 0{total}
             </span>
           </div>

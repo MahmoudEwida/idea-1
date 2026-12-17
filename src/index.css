@@ -1,39 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --color-alabaster: #F4F2EE;
+  --font-serif: "Alexandria", "Cormorant Garamond", sans-serif;
+  --font-sans: "Tajawal", "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-latin: "Cormorant Garamond", Georgia, serif;
+  --color-alabaster: #F5F3EF;
   --color-linen: #ECE9E3;
-  --color-espresso: #1E1D1B;
-  --color-obsidian: #1A1918;
-  --color-taupe: #7A756D;
+  --color-navy: #0B1B3B;
+  --color-navy-deep: #071229;
+  --color-obsidian: #111622;
+  --color-taupe: #6A6762;
 }
 
 :root {
-  --tds-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --tds-mono: "Tajawal", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   html,
   body {
-    background-color: #F4F2EE;
-    color: #1A1918;
+    background-color: #F5F3EF;
+    color: #111622;
     font-family: var(--font-sans);
     scroll-behavior: auto;
+    direction: rtl;
   }
 
-  h1, h2, h3, .font-editorial {
+  h1,
+  h2,
+  h3,
+  .font-editorial {
     font-family: var(--font-serif);
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 }
 
-/* Global solid black editorial pointer cursor (never a circle) */
+/* Global solid royal blue editorial pointer cursor */
 html,
 body,
 * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2L18.5 11.2L11.2 12.6L7.4 19.2L3 2Z' fill='%230E0D0C' stroke='%23FAF9F6' stroke-width='1.35' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2L18.5 11.2L11.2 12.6L7.4 19.2L3 2Z' fill='%230B1B3B'/%3E%3C/svg%3E") 3 2, auto;
 }
 
 a,
@@ -41,30 +48,31 @@ button,
 [role="button"],
 .cursor-pointer,
 .cursor-ns-resize {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 11.8L12.1 13.4L8.1 20.5L3 2Z' fill='%23000000' stroke='%23FAF9F6' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 11.8L12.1 13.4L8.1 20.5L3 2Z' fill='%23163570'/%3E%3C/svg%3E") 3 2, pointer !important;
 }
 
 input,
-textarea {
+textarea,
+select {
   cursor: text !important;
 }
 
-/* Warm editorial color-grading unifying all photography */
+/* Editorial color-grading keeping abaya blacks rich and fabrics crisp */
 .editorial-grade {
-  filter: contrast(0.96) saturate(0.84) sepia(0.08);
+  filter: contrast(1.01) saturate(0.95);
 }
 
 .editorial-grade-rich {
-  filter: contrast(1.02) saturate(0.86) sepia(0.06);
+  filter: contrast(1.04) saturate(0.97);
 }
 
-/* Subtle horizontal marquee animation */
+/* Subtle horizontal marquee animation (RTL-friendly) */
 @keyframes atelier-marquee {
   0% {
     transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(50%, 0, 0);
   }
 }
 
@@ -89,15 +97,15 @@ textarea {
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(26, 25, 24, 0.025) 0px,
-      rgba(26, 25, 24, 0.025) 1px,
+      rgba(11, 27, 59, 0.025) 0px,
+      rgba(11, 27, 59, 0.025) 1px,
       transparent 1px,
       transparent 4px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(26, 25, 24, 0.02) 0px,
-      rgba(26, 25, 24, 0.02) 1px,
+      rgba(11, 27, 59, 0.02) 0px,
+      rgba(11, 27, 59, 0.02) 1px,
       transparent 1px,
       transparent 4px
     );

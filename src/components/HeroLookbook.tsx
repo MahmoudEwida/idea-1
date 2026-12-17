@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'motion/react';
@@ -6,59 +6,53 @@ import {
   Check,
   Heart,
   Plus,
+  Ruler,
   Search,
   ShoppingBag,
-  User,
-  X,
 } from 'lucide-react';
 import {
-  GarmentPiece,
-  LOOKBOOK_ENTRIES,
+  AppRoute,
+  ATHBAH_CATEGORIES,
+  AthbahProduct,
+  BRAND_INFO,
+  formatSAR,
+  HEADER_LINKS,
+  HERO_RUNWAY_LOOKS,
   LUXURY_EASE,
-} from '../data/atelierData';
+} from '../data/athbahData';
 import { EditorialImage } from './EditorialImage';
 import { HeroAmbientCanvas } from './HeroAmbientCanvas';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface HeroLookbookProps {
-  savedPieces: GarmentPiece[];
-  onToggleSavePiece: (piece: GarmentPiece) => void;
-  onAddLookPieces: (pieces: GarmentPiece[]) => void;
-  onOpenFittingDrawer: () => void;
-  onScrollTo: (sectionId: string) => void;
+  cartCount: number;
+  wishlistIds: string[];
+  onToggleWishlist: (productId: string) => void;
+  onQuickAddProduct: (product: AthbahProduct) => void;
+  onAddLookProducts: (products: AthbahProduct[]) => void;
+  onOpenCart: () => void;
+  onOpenSearch: () => void;
+  onOpenSizeGuide: () => void;
+  onNavigate: (route: AppRoute) => void;
   onScrollToY: (y: number, immediate?: boolean) => void;
   onHeroExitChange: (exited: boolean) => void;
-  onStageHoverChange: (hovering: boolean) => void;
 }
 
-const ALL_CONVEYOR_PIECES: (GarmentPiece & { lookIdx: number })[] =
-  LOOKBOOK_ENTRIES.flatMap((look, lookIdx) =>
+const ALL_CONVEYOR_PRODUCTS: (AthbahProduct & { lookIdx: number })[] =
+  HERO_RUNWAY_LOOKS.flatMap((look, lookIdx) =>
     look.pieces.map((p) => ({ ...p, lookIdx }))
   );
 
-const PRIMARY_SECTIONS = [
-  { id: 'hero', label: 'RUNWAY' },
-  { id: 'atelier', label: 'THE ATELIER' },
-  { id: 'collections', label: 'ARCHIVE' },
-];
-
-const SUB_NAV_ITEMS = [
-  { id: 'collections', label: 'COLLECTIONS' },
-  { id: 'collections', label: 'BRIDAL' },
-  { id: 'collections', label: 'TAILORING' },
-  { id: 'hero', label: 'LOOKBOOK' },
-  { id: 'fabrics', label: 'FABRICS' },
-  { id: 'atelier', label: 'ATELIER' },
-];
-
-// Telephoto depth curve keyframes across the 75% runway stage (percentage of stage width)
+// True RTL-mirrored Maison Sélène telephoto depth curve across the 75% runway stage:
+// Active full-body cutout stands at cx=0.36 of the right-hand 75% stage (= 52% of full viewport width, dead-center under the header!),
+// while queued looks recede gracefully toward the right (0.56 -> 0.92), stepping down cleanly beneath the top-right Arabic campaign text.
 const SLOT_CURVE = [
-  { cx: 0.63, scale: 1.0, blur: 0, opacity: 1.0, yPx: 0 },
-  { cx: 0.41, scale: 0.78, blur: 1.6, opacity: 0.92, yPx: -10 },
-  { cx: 0.25, scale: 0.61, blur: 4.0, opacity: 0.72, yPx: -20 },
-  { cx: 0.14, scale: 0.48, blur: 7.0, opacity: 0.48, yPx: -28 },
-  { cx: 0.06, scale: 0.38, blur: 10.0, opacity: 0.26, yPx: -34 },
+  { cx: 0.36, scale: 1.0, blur: 0, opacity: 1.0, yPx: 0 },
+  { cx: 0.56, scale: 0.78, blur: 2.0, opacity: 0.88, yPx: -12 },
+  { cx: 0.72, scale: 0.61, blur: 4.2, opacity: 0.62, yPx: -22 },
+  { cx: 0.84, scale: 0.47, blur: 6.8, opacity: 0.34, yPx: -30 },
+  { cx: 0.92, scale: 0.36, blur: 9.5, opacity: 0.0, yPx: -36 },
 ];
 
 function sampleTelephotoSlot(d: number) {
@@ -78,9 +72,6 @@ function sampleTelephotoSlot(d: number) {
   };
 }
 
-/**
- * Vertical slot-machine / odometer digit that slides vertically only when its own character changes.
- */
 function OdometerDigit({
   digit,
   direction,
@@ -89,7 +80,7 @@ function OdometerDigit({
   direction: 1 | -1;
 }) {
   return (
-    <span className="relative inline-block overflow-hidden h-[1.18em] w-[0.62em] align-bottom text-center">
+    <span className="relative inline-block overflow-hidden h-[1.18em] w-[0.65em] align-bottom text-center">
       <AnimatePresence initial={false} mode="popLayout" custom={direction}>
         <motion.span
           key={digit}
@@ -108,14 +99,17 @@ function OdometerDigit({
 }
 
 export function HeroLookbook({
-  savedPieces,
-  onToggleSavePiece,
-  onAddLookPieces,
-  onOpenFittingDrawer,
-  onScrollTo,
+  cartCount,
+  wishlistIds,
+  onToggleWishlist,
+  onQuickAddProduct,
+  onAddLookProducts,
+  onOpenCart,
+  onOpenSearch,
+  onOpenSizeGuide,
+  onNavigate,
   onScrollToY,
   onHeroExitChange,
-  onStageHoverChange,
 }: HeroLookbookProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -137,126 +131,84 @@ export function HeroLookbook({
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [maxLoadedLook, setMaxLoadedLook] = useState(3);
   const [rollDirection, setRollDirection] = useState<1 | -1>(1);
-  const prevIndexRef = useRef(0);
+  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
-  const [wishlistedIds, setWishlistedIds] = useState<string[]>([]);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginSent, setLoginSent] = useState(false);
+  useEffect(() => {
+    setMaxLoadedLook((prev) => Math.max(prev, activeIndex + 3));
+  }, [activeIndex]);
 
-  const totalLooks = LOOKBOOK_ENTRIES.length;
-  const maxStep = totalLooks - 1;
+  const totalLooks = HERO_RUNWAY_LOOKS.length;
+  const activeLook = HERO_RUNWAY_LOOKS[activeIndex];
+  const digits = activeLook.index.split('');
 
-  // Apply 60fps GPU-composited transforms across 5 cutout runway models + 1:1 locked vertical conveyor
-  const applyProgress = useCallback(
+  const applyVisualState = useCallback(
     (rawProgress: number) => {
-      const clamped = Math.max(0, Math.min(maxStep, rawProgress));
+      const clamped = Math.max(0, Math.min(totalLooks - 1, rawProgress));
       progressRef.current = clamped;
 
-      const stageW = stageRef.current?.clientWidth || 860;
+      const stageW = stageRef.current?.clientWidth || 1000;
 
-      modelRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const delta = idx - clamped;
+      for (let i = 0; i < totalLooks; i++) {
+        const el = modelRefs.current[i];
+        if (!el) continue;
+        const d = i - clamped;
 
-        let cxFrac = 0.63;
-        let yPx = 0;
-        let scale = 1;
-        let blur = 0;
-        let opacity = 1;
-        let zIndex = 10;
-
-        if (delta >= 0) {
-          const s = sampleTelephotoSlot(delta);
-          cxFrac = s.cx;
-          yPx = s.yPx;
-          scale = s.scale;
-          blur = s.blur;
-          opacity = s.opacity;
-          zIndex = Math.round(50 - delta * 10);
-        } else {
-          // Forward exit: active model glides off-screen RIGHT, scales up 1.0 -> 1.15, dissolves out
-          const out = Math.min(1, Math.abs(delta));
-          cxFrac = 0.63 + out * 0.56;
-          yPx = -out * 14;
-          scale = 1 + out * 0.15;
-          blur = out * 3.5;
-          opacity = Math.max(0, 1 - out * 1.25);
-          zIndex = 60;
+        if (d < -0.95 || d > 4.05) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
         }
 
-        const xPx = stageW * cxFrac;
-        el.style.transform = `translate3d(${xPx.toFixed(1)}px, ${yPx.toFixed(1)}px, 0) translateX(-50%) scale(${scale.toFixed(4)})`;
-        el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
-        el.style.opacity = `${opacity.toFixed(3)}`;
-        el.style.zIndex = `${zIndex}`;
-        el.style.pointerEvents =
-          opacity > 0.2 && delta >= -0.18 ? 'auto' : 'none';
-      });
+        if (d < 0) {
+          const exitT = Math.min(1, -d);
+          const x = (0.36 - exitT * 0.28) * stageW;
+          const scale = 1 + exitT * 0.12;
+          const opacity = Math.max(0, 1 - exitT * 1.65);
+          el.style.transform = `translate3d(${x}px, 0px, 0) translateX(-50%) scale(${scale})`;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.filter = `blur(${(exitT * 3.5).toFixed(1)}px)`;
+          el.style.zIndex = String(40);
+          el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+        } else {
+          const s = sampleTelephotoSlot(d);
+          const x = s.cx * stageW;
+          el.style.transform = `translate3d(${x}px, ${s.yPx}px, 0) translateX(-50%) scale(${s.scale})`;
+          el.style.opacity = s.opacity.toFixed(3);
+          el.style.filter =
+            s.blur > 0.05
+              ? `blur(${s.blur.toFixed(1)}px)`
+              : 'drop-shadow(0 18px 26px rgba(11, 27, 59, 0.12))';
+          el.style.zIndex = String(Math.round(30 - d * 5));
+          el.style.pointerEvents = d < 0.45 ? 'auto' : 'none';
+        }
+      }
 
-      // 1:1 Locked Vertical Product Conveyor Sidebar (glides upward on forward scrub, downward on reverse)
-      if (conveyorTrackRef.current && conveyorViewportRef.current) {
-        const viewportH = conveyorViewportRef.current.clientHeight;
-        const trackH = conveyorTrackRef.current.scrollHeight;
-        const maxTranslate = Math.max(0, trackH - viewportH);
-        const normalized = maxStep > 0 ? clamped / maxStep : 0;
-        const translateY = -normalized * maxTranslate;
-        conveyorTrackRef.current.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+      // Sync right-hand product conveyor track 1:1 with progress
+      const viewport = conveyorViewportRef.current;
+      const track = conveyorTrackRef.current;
+      if (viewport && track) {
+        const maxTranslate = Math.max(0, track.scrollHeight - viewport.clientHeight);
+        const normalized = totalLooks > 1 ? clamped / (totalLooks - 1) : 0;
+        track.style.transform = `translate3d(0, ${-normalized * maxTranslate}px, 0)`;
       }
 
       const nearest = Math.round(clamped);
-      if (nearest !== prevIndexRef.current) {
-        setRollDirection(nearest > prevIndexRef.current ? 1 : -1);
-        prevIndexRef.current = nearest;
-        setActiveIndex(nearest);
-      }
-    },
-    [maxStep]
-  );
-
-  // Keep pinned Lenis + GSAP ScrollTrigger scroll position synced 1:1 during drag/flick
-  const syncScrollToProgress = useCallback(
-    (targetProgress: number) => {
-      const clamped = Math.max(0, Math.min(maxStep, targetProgress));
-      applyProgress(clamped);
-      if (triggerRef.current && window.innerWidth >= 640) {
-        const st = triggerRef.current;
-        const scrollY = st.start + (clamped / maxStep) * (st.end - st.start);
-        onScrollToY(scrollY, true);
-      }
-    },
-    [applyProgress, maxStep, onScrollToY]
-  );
-
-  const animateToProgress = useCallback(
-    (targetProgress: number, duration = 0.72) => {
-      momentumTweenRef.current?.kill();
-      const clamped = Math.max(0, Math.min(maxStep, targetProgress));
-      const proxy = { val: progressRef.current };
-      momentumTweenRef.current = gsap.to(proxy, {
-        val: clamped,
-        duration,
-        ease: 'power3.out',
-        onUpdate: () => {
-          syncScrollToProgress(proxy.val);
-        },
+      setActiveIndex((prev) => {
+        if (prev !== nearest) {
+          setRollDirection(nearest > prev ? 1 : -1);
+          return nearest;
+        }
+        return prev;
       });
     },
-    [maxStep, syncScrollToProgress]
+    [totalLooks]
   );
 
-  // Pin Section 1 via GSAP ScrollTrigger at ALL desktop & preview widths (>= 640px!)
-  useEffect(() => {
-    applyProgress(0);
-
-    const ro = new ResizeObserver(() => {
-      applyProgress(progressRef.current);
-    });
-    if (stageRef.current) ro.observe(stageRef.current);
-    if (conveyorViewportRef.current) ro.observe(conveyorViewportRef.current);
+  // GSAP ScrollTrigger pinned runway experience on desktop/tablet (>= 640px)
+  useLayoutEffect(() => {
+    applyVisualState(0);
 
     const mm = gsap.matchMedia();
 
@@ -266,96 +218,60 @@ export function HeroLookbook({
       const st = ScrollTrigger.create({
         trigger: sectionRef.current,
         start: 'top top',
-        end: '+=320%',
+        end: '+=460%',
         pin: true,
-        scrub: 0.85,
+        scrub: 0.75,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          if (dragRef.current.active) return;
-          applyProgress(self.progress * maxStep);
+          applyVisualState(self.progress * (totalLooks - 1));
         },
         onLeave: () => onHeroExitChange(true),
         onEnterBack: () => onHeroExitChange(false),
-        onEnter: () => onHeroExitChange(false),
       });
 
       triggerRef.current = st;
 
+      const onResize = () => applyVisualState(progressRef.current);
+      window.addEventListener('resize', onResize);
+
       return () => {
+        window.removeEventListener('resize', onResize);
         st.kill();
         triggerRef.current = null;
       };
     });
 
     mm.add('(max-width: 639px)', () => {
-      if (!sectionRef.current) return;
-      const st = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'bottom 20%',
-        onEnter: () => onHeroExitChange(true),
-        onLeaveBack: () => onHeroExitChange(false),
-      });
-      return () => st.kill();
+      const onScroll = () => {
+        if (!sectionRef.current) return;
+        const rect = sectionRef.current.getBoundingClientRect();
+        onHeroExitChange(rect.bottom < 80);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => window.removeEventListener('scroll', onScroll);
     });
 
-    return () => {
-      ro.disconnect();
-      momentumTweenRef.current?.kill();
-      mm.revert();
-    };
-  }, [applyProgress, maxStep, onHeroExitChange]);
+    return () => mm.revert();
+  }, [applyVisualState, onHeroExitChange, totalLooks]);
 
-  // Bi-Directional Horizontal Drag Scrubbing + Inertial Flick Momentum + Magnetic Snap
-  useEffect(() => {
-    const onPointerMove = (e: PointerEvent) => {
-      if (!dragRef.current.active) return;
-
-      const now = performance.now();
-      const dx = e.clientX - dragRef.current.lastX;
-      const dt = Math.max(8, now - dragRef.current.lastTime);
-
-      if (Math.abs(e.clientX - dragRef.current.startX) > 4) {
-        dragRef.current.moved = true;
+  const driveToProgress = useCallback(
+    (target: number, immediate = false) => {
+      const clamped = Math.max(0, Math.min(totalLooks - 1, target));
+      const st = triggerRef.current;
+      if (st && window.innerWidth >= 640) {
+        const y = st.start + (clamped / (totalLooks - 1)) * (st.end - st.start);
+        onScrollToY(y, immediate);
+      } else {
+        applyVisualState(clamped);
       }
+    },
+    [applyVisualState, onScrollToY, totalLooks]
+  );
 
-      // Drag left = forward (LOOK 15 -> 16), Drag right = reverse (LOOK 19 -> 15)
-      const stageWidth = stageRef.current?.clientWidth || 800;
-      const deltaProgress = -dx / (stageWidth * 0.32);
-      dragRef.current.velocity = deltaProgress / (dt / 16.67);
-      dragRef.current.lastX = e.clientX;
-      dragRef.current.lastTime = now;
-
-      syncScrollToProgress(progressRef.current + deltaProgress);
-    };
-
-    const onPointerUp = () => {
-      if (!dragRef.current.active) return;
-      dragRef.current.active = false;
-
-      const momentumCarry = Math.max(
-        -2.4,
-        Math.min(2.4, dragRef.current.velocity * 10)
-      );
-      const projected = progressRef.current + momentumCarry;
-      const snappedLook = Math.max(0, Math.min(maxStep, Math.round(projected)));
-      const duration = Math.min(1.05, 0.52 + Math.abs(momentumCarry) * 0.18);
-      animateToProgress(snappedLook, duration);
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-
-    return () => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-    };
-  }, [animateToProgress, maxStep, syncScrollToProgress]);
-
-  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, a, input')) return;
+  // Horizontal pointer drag-scrub + momentum
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button, a')) return;
     momentumTweenRef.current?.kill();
     dragRef.current = {
       active: true,
@@ -365,447 +281,352 @@ export function HeroLookbook({
       velocity: 0,
       moved: false,
     };
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
-  const handleStageEnter = () => {
-    onStageHoverChange(true);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active) return;
+    const now = performance.now();
+    const dx = e.clientX - dragRef.current.lastX;
+    const dt = Math.max(8, now - dragRef.current.lastTime);
+    dragRef.current.velocity = dx / dt;
+    dragRef.current.lastX = e.clientX;
+    dragRef.current.lastTime = now;
+    if (Math.abs(e.clientX - dragRef.current.startX) > 6) {
+      dragRef.current.moved = true;
+    }
+
+    const stageW = stageRef.current?.clientWidth || 1000;
+    const deltaProgress = -dx / (stageW * 0.42);
+    driveToProgress(progressRef.current + deltaProgress, true);
   };
 
-  const handleStageLeave = () => {
-    onStageHoverChange(false);
-  };
+  const handlePointerUp = () => {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    if (!dragRef.current.moved) return;
 
-  const toggleWishlist = (id: string) => {
-    setWishlistedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    const projected =
+      progressRef.current - dragRef.current.velocity * 0.45;
+    const snapped = Math.max(
+      0,
+      Math.min(totalLooks - 1, Math.round(projected))
     );
+    driveToProgress(snapped, false);
   };
 
-  const activeLook = LOOKBOOK_ENTRIES[activeIndex];
-  const digits = String(activeLook.lookNumber).padStart(2, '0').split('');
-  const isInBag = (id: string) => savedPieces.some((p) => p.id === id);
-
-  const filteredSearchPieces = searchQuery.trim()
-    ? ALL_CONVEYOR_PIECES.filter(
-        (p) =>
-          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.material.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : ALL_CONVEYOR_PIECES.slice(0, 6);
+  const handleQuickAdd = (product: AthbahProduct) => {
+    onQuickAddProduct(product);
+    setRecentlyAddedId(product.id);
+    window.setTimeout(() => setRecentlyAddedId(null), 1300);
+  };
 
   return (
-    <section
-      id="hero"
-      ref={sectionRef}
-      aria-label="Interactive 3D-Depth Runway Lookbook"
-      className="relative w-full min-h-screen sm:h-screen bg-[#F4F2EE] flex flex-col overflow-hidden border-b border-[#1A1918]/12"
-    >
-      {/* 1.1 TWO-TIER EDITORIAL HEADER (HERO STATE) */}
-      <header className="relative z-50 w-full bg-[#F4F2EE] shrink-0">
-        {/* Top Row: Brand Left | 3 Sections Center | Utility Cluster Right */}
-        <div className="w-full px-5 sm:px-8 lg:px-12 h-12 flex items-center justify-between gap-4 border-b border-[#1A1918]/8">
+    <div className="relative w-full">
+      <section
+        id="hero"
+        ref={sectionRef}
+        aria-label="عرض إطلالات عذبة للعبايات"
+        className="relative z-10 w-full min-h-screen sm:h-screen bg-[#F5F3EF] flex flex-col border-b border-[#0B1B3B]/12 overflow-hidden"
+      >
+      {/* Row 1: Editorial Main Header — Flat, Airy & Balanced */}
+      <header className="relative z-30 h-14 border-b border-[#0B1B3B]/10 bg-[#F5F3EF]/92 backdrop-blur-sm shrink-0">
+        <div className="relative max-w-[1440px] mx-auto w-full h-full px-6 sm:px-10 lg:px-14 flex items-center justify-between gap-4">
+          {/* Right (Start in RTL): Clean Transparent Navy Brand Logo */}
           <button
             type="button"
-            onClick={() => animateToProgress(0)}
-            className="text-[11px] sm:text-[12px] uppercase tracking-[0.26em] font-semibold text-[#1A1918] whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => onNavigate({ type: 'home' })}
+            aria-label="عذبة — الصفحة الرئيسية"
+            className="flex items-center shrink-0 h-12 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
           >
-            MAISON SÉLÈNE
+            <img
+              src={BRAND_INFO.logoNavy}
+              alt="شعار عذبة"
+              className="h-14 w-auto object-contain scale-[1.18]"
+            />
           </button>
 
+          {/* Center: Primary Navigation Links — Truly Mathematically Centered */}
           <nav
-            aria-label="Primary House Sections"
-            className="hidden sm:flex items-center gap-6 md:gap-9"
+            aria-label="أقسام المتجر الرئيسية"
+            className="hidden md:flex items-center gap-8 text-[12px] text-[#5C5954] md:absolute md:left-1/2 md:-translate-x-1/2"
           >
-            {PRIMARY_SECTIONS.map((sec, i) => (
+            {HEADER_LINKS.slice(0, 5).map((item, idx) => (
               <button
-                key={sec.label}
+                key={item.label}
                 type="button"
-                onClick={() => onScrollTo(sec.id)}
-                className={`text-[10px] uppercase tracking-[0.2em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  i === 0
-                    ? 'text-[#1A1918] font-semibold'
-                    : 'text-[#7A756D] hover:text-[#1A1918]'
+                onClick={() => onNavigate(item.route)}
+                className={`hover:text-[#0B1B3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  idx === 0 ? 'text-[#0B1B3B] font-medium' : 'font-normal'
                 }`}
               >
-                {sec.label}
+                {item.label}
               </button>
             ))}
           </nav>
 
-          <div className="flex items-center gap-3.5 sm:gap-5 shrink-0">
+          {/* Left (End in RTL): Flat Minimal Utility Actions (No Heavy Pill Buttons) */}
+          <div className="flex items-center gap-4 sm:gap-5 shrink-0 text-[12px] text-[#0B1B3B]">
             <button
               type="button"
-              onClick={() => {
-                setLoginOpen((prev) => !prev);
-                setSearchOpen(false);
-              }}
-              className="hidden md:inline text-[10px] uppercase tracking-[0.16em] text-[#1A1918] hover:text-[#7A756D] transition-colors whitespace-nowrap cursor-pointer"
+              onClick={() => onNavigate({ type: 'blog' })}
+              className="hidden xl:inline text-[#5C5954] hover:text-[#0B1B3B] transition-colors whitespace-nowrap cursor-pointer"
             >
-              LOG IN
+              المدونة
             </button>
             <button
               type="button"
-              aria-label="Search runway pieces"
-              onClick={() => {
-                setSearchOpen((prev) => !prev);
-                setLoginOpen(false);
-              }}
-              className="text-[#1A1918] hover:text-[#7A756D] transition-colors cursor-pointer"
+              onClick={onOpenSizeGuide}
+              className="hidden sm:inline-flex items-center gap-1.5 text-[#5C5954] hover:text-[#0B1B3B] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <Ruler className="w-3.5 h-3.5 stroke-[1.6]" />
+              <span>المقاسات</span>
             </button>
             <button
               type="button"
-              aria-label="Client account"
-              onClick={() => {
-                setLoginOpen((prev) => !prev);
-                setSearchOpen(false);
-              }}
-              className="hidden sm:inline-flex text-[#1A1918] hover:text-[#7A756D] transition-colors cursor-pointer"
+              onClick={onOpenSearch}
+              aria-label="بحث"
+              className="p-1 text-[#0B1B3B] hover:opacity-65 transition-opacity cursor-pointer"
             >
-              <User className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <Search className="w-4 h-4 stroke-[1.6]" />
             </button>
             <button
               type="button"
-              onClick={onOpenFittingDrawer}
-              className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#1A1918] hover:text-[#7A756D] transition-colors whitespace-nowrap cursor-pointer"
+              onClick={onOpenCart}
+              className="inline-flex items-center gap-1.5 text-[#0B1B3B] hover:opacity-65 transition-opacity whitespace-nowrap cursor-pointer"
             >
-              <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.6} />
-              <span className="tabular-nums">BAG ({savedPieces.length})</span>
+              <ShoppingBag className="w-4 h-4 stroke-[1.6]" />
+              <span>السلة</span>
+              <span className="tabular-nums">({cartCount})</span>
             </button>
           </div>
         </div>
-
-        {/* Sub-Nav Row: Centered Tiny Uppercase Category Links */}
-        <nav
-          aria-label="Atelier Categories"
-          className="w-full px-4 sm:px-8 h-8 flex items-center justify-center gap-5 sm:gap-7 lg:gap-10 overflow-x-auto no-scrollbar border-b border-[#1A1918]/8"
-        >
-          {SUB_NAV_ITEMS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => onScrollTo(item.id)}
-              className="text-[10px] uppercase tracking-[0.15em] text-[#7A756D] hover:text-[#1A1918] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Search Popover */}
-        <AnimatePresence>
-          {searchOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: LUXURY_EASE }}
-              className="absolute right-6 sm:right-12 top-13 z-50 w-80 bg-[#FAF9F6] border border-[#1A1918]/12 p-4 shadow-[0_18px_50px_rgba(26,25,24,0.12)]"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-[#1A1918]/15 pb-2">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search garments or cloth..."
-                  autoFocus
-                  className="w-full bg-transparent text-xs text-[#1A1918] placeholder:text-[#7A756D] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(false)}
-                  aria-label="Close search"
-                  className="text-[#7A756D] hover:text-[#1A1918] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <ul className="mt-3 max-h-56 overflow-y-auto divide-y divide-[#1A1918]/8">
-                {filteredSearchPieces.map((piece) => (
-                  <li key={piece.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        animateToProgress(piece.lookIdx);
-                        setSearchOpen(false);
-                      }}
-                      className="w-full py-2 flex items-center justify-between text-left hover:opacity-75 cursor-pointer"
-                    >
-                      <span className="text-[10px] uppercase tracking-[0.14em] text-[#1A1918] truncate pr-2">
-                        {piece.name}
-                      </span>
-                      <span className="text-[10px] text-[#7A756D] tabular-nums shrink-0">
-                        &euro;{piece.price.toLocaleString('en-US')}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Client Salon Log In Popover */}
-        <AnimatePresence>
-          {loginOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: LUXURY_EASE }}
-              className="absolute right-6 sm:right-12 top-13 z-50 w-72 bg-[#FAF9F6] border border-[#1A1918]/12 p-5 shadow-[0_18px_50px_rgba(26,25,24,0.12)]"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] uppercase tracking-[0.18em] text-[#1A1918] font-medium">
-                  Private Client Dossier
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLoginOpen(false);
-                    setLoginSent(false);
-                  }}
-                  aria-label="Close login"
-                  className="text-[#7A756D] hover:text-[#1A1918] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              {loginSent ? (
-                <p className="text-xs text-[#7A756D] leading-relaxed">
-                  A private sign-in link for your fitting dossier has been sent
-                  to <span className="text-[#1A1918]">{loginEmail}</span>.
-                </p>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setLoginSent(true);
-                  }}
-                  className="space-y-3"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="client@domain.com"
-                    className="w-full py-2 bg-transparent border-b border-[#1A1918]/20 text-xs text-[#1A1918] placeholder:text-[#7A756D]/60 focus:outline-none focus:border-[#1A1918]"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full py-2 rounded-full bg-[#1A1918] text-[#F4F2EE] text-[10px] uppercase tracking-[0.16em] hover:bg-[#312F2C] transition-colors cursor-pointer"
-                  >
-                    Send Salon Access Link
-                  </button>
-                </form>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
-      {/* 1.2 ASYMMETRIC SPLIT-SCREEN STAGE (75% LEFT RUNWAY / 25% RIGHT CONVEYOR AT >= 640px!) */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-12">
-        {/* LEFT 75% (9 cols): Interactive 3D-Depth Drag-Scrub Runway Stage */}
+      {/* Row 2: Airy Editorial Sub-Navigation Strip */}
+      <nav
+        aria-label="التصنيفات"
+        className="relative z-30 h-10 px-4 sm:px-8 border-b border-[#0B1B3B]/8 bg-[#F5F3EF]/75 flex items-center justify-start sm:justify-center gap-6 sm:gap-9 overflow-x-auto no-scrollbar shrink-0"
+      >
+        {ATHBAH_CATEGORIES.map((cat) => (
+          <button
+            key={cat.slug}
+            type="button"
+            onClick={() => onNavigate({ type: 'category', slug: cat.slug })}
+            className="text-[11px] text-[#6A6762] hover:text-[#0B1B3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {cat.shortTitle}
+          </button>
+        ))}
+      </nav>
+
+      {/* Main Split Stage: 75% Runway Showcase + 25% Synchronized Product Conveyor */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+        {/* 75% Runway Stage */}
         <div
           ref={stageRef}
-          onPointerDown={handleStagePointerDown}
-          onMouseEnter={handleStageEnter}
-          onMouseLeave={handleStageLeave}
-          className="relative sm:col-span-9 min-h-[70vh] sm:min-h-0 sm:h-full bg-[#F4F2EE] overflow-hidden select-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="relative flex-1 lg:w-3/4 min-h-[540px] sm:min-h-0 overflow-hidden select-none bg-[#F5F3EF]"
         >
-          {/* Interactive Silky Studio Thread-Wave & Spotlight Canvas strictly BEHIND the models */}
+          {/* Behind-Models Ambient Silk-Wave Canvas */}
           <HeroAmbientCanvas stageRef={stageRef} />
 
-          {/* Top-Left Editorial Collection Block */}
-          <div className="relative z-40 pointer-events-none pt-6 sm:pt-9 lg:pt-11 px-6 sm:px-9 lg:px-14 max-w-[260px] sm:max-w-[290px]">
-            <h1 className="font-sans text-[11px] sm:text-xs lg:text-sm uppercase tracking-[0.25em] text-[#1A1918] font-medium">
-              AUTUMN / WINTER 2026
+          {/* Top-Right (RTL Start) Understated Couture Campaign Block (Matches Original Proportions) */}
+          <div className="relative z-20 max-w-[260px] pt-8 sm:pt-12 pr-6 sm:pr-10 lg:pr-12 pointer-events-none">
+            <h1 className="font-serif text-xl sm:text-[1.45rem] lg:text-[1.6rem] leading-[1.45] text-[#0B1B3B] font-light tracking-tight">
+              تشكيلة عذبة
+              <br />
+              تفصيل على طولكِ
             </h1>
-            <p className="mt-2.5 text-[11px] leading-[1.68] text-[#7A756D]">
-              Proportion and hand-felled structure meet effortless drape. Each
-              silhouette is cut individually in our Paris salon from rare
-              Italian silks and unbleached linens.
+            <p className="mt-4 text-xs sm:text-[13px] text-[#6A6762] leading-[1.9] font-normal">
+              عبايات سوداء وبليزر ودانتيل وكلوش ومخمل شتوية من الكريب الملكي والندى الكوري. كل قطعة تُفصَّل على مقاسكِ والشحن مجاني لجميع مدن المملكة.
             </p>
           </div>
 
-          {/* Center-Right Telephoto Perspective Model Queue (5 Seamless Studio Cutout Models) */}
-          <div className="absolute inset-0 pointer-events-none">
-            {LOOKBOOK_ENTRIES.map((look, idx) => (
-              <div
-                key={look.id}
-                ref={(el) => {
-                  modelRefs.current[idx] = el;
-                }}
-                onClick={() => {
-                  if (!dragRef.current.moved) {
-                    animateToProgress(idx);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label={`Select Look ${look.lookNumber}: ${look.title}`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    animateToProgress(idx);
-                  }
-                }}
-                className="absolute left-0 bottom-[3%] w-[240px] sm:w-[270px] md:w-[320px] lg:w-[380px] xl:w-[440px] h-[78%] sm:h-[86%] origin-bottom will-change-transform focus-visible:outline-2 focus-visible:outline-[#1A1918]"
-              >
-                {/* Pure seamless alabaster studio cutout blending invisibly into #F4F2EE */}
+          {/* 9 Receding Telephoto Depth-Queue Background-Free Full-Body Abaya Cutouts */}
+          <div className="absolute inset-0 z-10 pointer-events-none">
+            {HERO_RUNWAY_LOOKS.map((look, i) => {
+              const shouldLoadCutout = i <= maxLoadedLook;
+              return (
                 <div
-                  className="relative w-full h-full"
-                  style={{
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 46% 49% at 50% 50%, black 70%, transparent 100%)',
-                    maskImage:
-                      'radial-gradient(ellipse 46% 49% at 50% 50%, black 70%, transparent 100%)',
+                  key={look.id}
+                  ref={(el) => {
+                    modelRefs.current[i] = el;
                   }}
+                  onClick={() =>
+                    onNavigate({ type: 'product', id: look.primaryProductId })
+                  }
+                  className="absolute bottom-3 sm:bottom-5 left-0 h-[84%] sm:h-[94%] lg:h-[96%] flex items-end justify-center origin-bottom will-change-transform cursor-pointer"
+                  style={{ opacity: i === 0 ? 1 : 0 }}
                 >
-                  <EditorialImage
-                    src={look.modelImage}
-                    alt={`Look ${look.lookNumber} — ${look.title}`}
-                    fallbackTone={look.fallbackTone}
-                    fallbackLabel={`LOOK ${look.lookNumber}`}
-                    grade="none"
-                    priority
-                    className="w-full h-full object-contain object-bottom mix-blend-multiply"
-                  />
+                  {shouldLoadCutout && (
+                    <img
+                      src={look.modelImage}
+                      alt={look.title}
+                      draggable={false}
+                      loading={i < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      style={{
+                        transform: `translateY(${look.runwayOffsetY}%) scale(${look.runwayScale})`,
+                        transformOrigin: 'bottom center',
+                      }}
+                      className="h-full w-auto max-w-none object-contain object-bottom select-none pointer-events-none"
+                    />
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Bottom-Left Mechanical Odometer Look Counter & SHOP THE LOOK CTA */}
-          <div className="absolute bottom-6 sm:bottom-9 left-6 sm:left-9 lg:left-14 z-40">
-            <div className="flex items-baseline gap-2 font-sans text-lg sm:text-xl lg:text-2xl tracking-[0.14em] text-[#1A1918] font-medium select-none">
-              <span>LOOK</span>
-              <span className="inline-flex items-baseline font-normal">
-                <OdometerDigit digit={digits[0]} direction={rollDirection} />
-                <OdometerDigit digit={digits[1]} direction={rollDirection} />
+          {/* Bottom-Right (RTL Start): Minimalist Odometer Counter & Shop The Look */}
+          <div className="absolute bottom-6 sm:bottom-8 right-6 sm:right-10 lg:right-12 z-20 flex flex-col items-start gap-1.5">
+            <div className="flex items-baseline gap-2.5 text-[#0B1B3B]">
+              <span className="font-serif text-2xl sm:text-3xl font-light leading-none">
+                إطلالة
+              </span>
+              <span
+                className="font-serif text-2xl sm:text-[2rem] font-light leading-none flex"
+                dir="ltr"
+              >
+                {digits.map((d, idx) => (
+                  <OdometerDigit
+                    key={idx}
+                    digit={d}
+                    direction={rollDirection}
+                  />
+                ))}
               </span>
             </div>
 
-            <div className="mt-1 flex items-center gap-4">
+            <div className="flex items-center gap-2.5 text-[11px] text-[#6A6762]">
               <button
                 type="button"
-                onClick={() => {
-                  onAddLookPieces(activeLook.pieces);
-                  onOpenFittingDrawer();
-                }}
-                className="text-[10px] uppercase tracking-[0.2em] text-[#7A756D] hover:text-[#1A1918] transition-colors border-b border-transparent hover:border-[#1A1918] pb-0.5 cursor-pointer"
+                onClick={() =>
+                  onNavigate({ type: 'product', id: activeLook.primaryProductId })
+                }
+                className="hover:text-[#0B1B3B] transition-colors cursor-pointer"
               >
-                SHOP THE LOOK
+                تسوّقي الإطلالة
               </button>
-
-              {/* Mobile quick look dots */}
-              <div className="flex items-center gap-1.5 sm:hidden">
-                {LOOKBOOK_ENTRIES.map((entry, idx) => (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    onClick={() => animateToProgress(idx)}
-                    aria-label={`Jump to Look ${entry.lookNumber}`}
-                    className={`h-1.5 rounded-full transition-all ${
-                      idx === activeIndex
-                        ? 'w-5 bg-[#1A1918]'
-                        : 'w-1.5 bg-[#1A1918]/25'
-                    }`}
-                  />
-                ))}
-              </div>
+              <span className="opacity-40">·</span>
+              <button
+                type="button"
+                onClick={() => onAddLookProducts(activeLook.pieces)}
+                className="hover:text-[#0B1B3B] transition-colors cursor-pointer"
+              >
+                {activeLook.pieces[0]?.shortName}
+              </button>
             </div>
           </div>
 
-          {/* Subtle drag/scroll hint bottom-right */}
-          <div className="pointer-events-none hidden sm:flex absolute bottom-9 right-8 z-40 items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-[#7A756D]/80">
-            <span>Drag or Scroll</span>
-            <span aria-hidden="true">&harr;</span>
+          {/* Bottom-Left (RTL End): Pure Uncluttered Drag/Scroll Cue */}
+          <div className="absolute bottom-7 left-6 sm:left-10 z-20 hidden sm:flex items-center">
+            <span className="text-[11px] text-[#6A6762] tracking-wide">
+              اسحبي أو مرّري للاستعراض ↔
+            </span>
           </div>
         </div>
 
-        {/* RIGHT 25% (3 cols): 1:1 Synchronized Vertical Product Conveyor Sidebar (#FAF9F6) */}
+        {/* 25% Synchronized Vertical Product Conveyor (Clean 2-Card Gallery Rhythm Matching Original) */}
         <aside
-          aria-label="Synchronized Look Garment Conveyor"
-          className="sm:col-span-3 sm:h-full bg-[#FAF9F6] border-t sm:border-t-0 sm:border-l border-[#1A1918]/10 flex flex-col overflow-hidden"
+          aria-label="قطع الإطلالات"
+          className="w-full lg:w-1/4 border-t lg:border-t-0 lg:border-r border-[#0B1B3B]/10 bg-[#FAF9F6] flex flex-col min-h-0"
         >
-          {/* Continuous 1:1 Locked Vertical Conveyor (Active at ALL >= 640px widths!) */}
           <div
             ref={conveyorViewportRef}
-            className="hidden sm:block relative flex-1 overflow-hidden"
+            className="flex-1 overflow-x-auto lg:overflow-hidden"
           >
-            <div ref={conveyorTrackRef} className="w-full will-change-transform">
-              {ALL_CONVEYOR_PIECES.map((piece) => {
-                const wishlisted = wishlistedIds.includes(piece.id);
-                const inBag = isInBag(piece.id);
+            <div
+              ref={conveyorTrackRef}
+              className="flex lg:flex-col h-full divide-x lg:divide-x-0 lg:divide-y divide-[#0B1B3B]/10 will-change-transform"
+            >
+              {ALL_CONVEYOR_PRODUCTS.map((product) => {
+                const isWishlisted = wishlistIds.includes(product.id);
+                const isAdded = recentlyAddedId === product.id;
+                const isHighlighted = product.lookIdx === activeIndex;
+                const lookForProduct = HERO_RUNWAY_LOOKS[product.lookIdx];
+                const previewImage = product.images[0];
 
                 return (
                   <article
-                    key={piece.id}
-                    className="group relative h-[43vh] min-h-[260px] px-4 md:px-6 py-4 md:py-5 border-b border-[#1A1918]/8 flex flex-col justify-between bg-[#FAF9F6]"
+                    key={`${product.lookIdx}-${product.id}`}
+                    className={`w-[230px] lg:w-full lg:h-1/2 shrink-0 px-5 sm:px-6 py-4 sm:py-5 flex flex-col justify-between transition-colors duration-300 ${
+                      isHighlighted ? 'bg-[#FAF9F6]' : 'bg-[#F7F5F1]/65'
+                    }`}
                   >
-                    {/* Top-Left Minimalist Heart Wishlist Icon */}
-                    <div className="flex items-center justify-between shrink-0">
+                    {/* Card Top Row: Minimal Heart + Look Number */}
+                    <div className="flex items-center justify-between text-[10px] text-[#6A6762]">
                       <button
                         type="button"
-                        onClick={() => toggleWishlist(piece.id)}
-                        aria-label={
-                          wishlisted
-                            ? `Remove ${piece.name} from wishlist`
-                            : `Save ${piece.name} to wishlist`
-                        }
-                        className="w-7 h-7 -ml-1.5 flex items-center justify-center text-[#1A1918]/75 hover:text-[#1A1918] transition-colors cursor-pointer"
+                        onClick={() => onToggleWishlist(product.id)}
+                        aria-label={`حفظ ${product.shortName}`}
+                        className="p-0.5 text-[#0B1B3B]/75 hover:text-[#0B1B3B] cursor-pointer"
                       >
                         <Heart
-                          className="w-4 h-4"
-                          strokeWidth={1.4}
-                          fill={wishlisted ? '#1A1918' : 'none'}
+                          className={`w-4 h-4 stroke-[1.4] ${
+                            isWishlisted ? 'fill-[#0B1B3B] text-[#0B1B3B]' : ''
+                          }`}
                         />
                       </button>
-                      <span className="text-[9px] uppercase tracking-[0.16em] text-[#7A756D]/70 tabular-nums">
-                        {piece.lookTitle}
+                      <span className="tabular-nums tracking-wide">
+                        إطلالة {lookForProduct?.index ?? '01'}
                       </span>
                     </div>
 
-                    {/* Center Isolated Studio Garment Cutout */}
-                    <div className="relative flex-1 min-h-0 my-2 flex items-center justify-center overflow-hidden">
-                      <EditorialImage
-                        src={piece.image}
-                        alt={piece.name}
-                        fallbackTone={piece.fallbackTone}
-                        fallbackLabel={piece.name}
-                        className="h-full w-full max-w-[190px] object-contain mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                      />
-                    </div>
-
-                    {/* Bottom-Left Uppercase Micro-Label + Price | Bottom-Right '+' Quick-Add */}
-                    <div className="pt-2 flex items-end justify-between gap-2 shrink-0">
-                      <div className="min-w-0">
-                        <h2 className="font-sans text-[9px] md:text-[10px] uppercase tracking-[0.13em] font-medium text-[#1A1918] truncate">
-                          {piece.name}
-                        </h2>
-                        <p className="mt-1 text-[11px] text-[#7A756D] tabular-nums">
-                          &euro;{piece.price.toLocaleString('en-US')}
-                        </p>
+                    {/* Centered Realistic Editorial Portrait Card */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate({ type: 'product', id: product.id })
+                      }
+                      className="flex-1 min-h-0 my-3 flex items-center justify-center cursor-pointer group"
+                    >
+                      <div className="h-full max-h-[210px] aspect-[3/4] overflow-hidden bg-[#ECE9E3]">
+                        {product.lookIdx <= maxLoadedLook ? (
+                          <EditorialImage
+                            src={previewImage}
+                            alt={product.name}
+                            priority={product.lookIdx === 0}
+                            fallbackTone={product.fallbackTone}
+                            fallbackLabel={product.shortName}
+                            className="w-full h-full object-cover object-[50%_18%] transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-[#ECE9E3]" />
+                        )}
                       </div>
+                    </button>
+
+                    {/* Card Bottom Row: Minimal Name + SAR Price + Flat + Icon */}
+                    <div className="flex items-end justify-between gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate({ type: 'product', id: product.id })
+                        }
+                        className="text-right min-w-0 flex-1 cursor-pointer"
+                      >
+                        <h3 className="text-xs font-medium text-[#0B1B3B] truncate hover:opacity-75 transition-opacity">
+                          {product.shortName} · {product.fabric}
+                        </h3>
+                        <p className="text-xs text-[#6A6762] mt-1 tabular-nums">
+                          {formatSAR(product.price)}
+                        </p>
+                      </button>
 
                       <button
                         type="button"
-                        onClick={() => onToggleSavePiece(piece)}
-                        aria-label={
-                          inBag
-                            ? `Remove ${piece.name} from bag`
-                            : `Add ${piece.name} to bag`
-                        }
-                        className="w-7 h-7 flex items-center justify-center shrink-0 text-[#1A1918]/75 hover:text-[#1A1918] transition-colors cursor-pointer"
+                        onClick={() => handleQuickAdd(product)}
+                        aria-label={`إضافة ${product.shortName} للسلة`}
+                        className="p-1 text-[#0B1B3B] hover:opacity-60 transition-opacity shrink-0 cursor-pointer"
                       >
-                        {inBag ? (
-                          <Check className="w-4 h-4" strokeWidth={1.8} />
+                        {isAdded ? (
+                          <Check className="w-4 h-4 stroke-[1.6]" />
                         ) : (
-                          <Plus className="w-4 h-4" strokeWidth={1.4} />
+                          <Plus className="w-4 h-4 stroke-[1.5]" />
                         )}
                       </button>
                     </div>
@@ -814,71 +635,9 @@ export function HeroLookbook({
               })}
             </div>
           </div>
-
-          {/* Mobile (< 640px) Clean Active Look Cards */}
-          <div className="sm:hidden grid grid-cols-1 divide-y divide-[#1A1918]/8">
-            {activeLook.pieces.map((piece) => {
-              const wishlisted = wishlistedIds.includes(piece.id);
-              const inBag = isInBag(piece.id);
-              return (
-                <article
-                  key={piece.id}
-                  className="p-5 flex flex-col justify-between bg-[#FAF9F6]"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleWishlist(piece.id)}
-                      aria-label="Wishlist piece"
-                      className="text-[#1A1918]/75 cursor-pointer"
-                    >
-                      <Heart
-                        className="w-4 h-4"
-                        strokeWidth={1.4}
-                        fill={wishlisted ? '#1A1918' : 'none'}
-                      />
-                    </button>
-                    <span className="text-[9px] uppercase tracking-[0.16em] text-[#7A756D]">
-                      LOOK {activeLook.lookNumber}
-                    </span>
-                  </div>
-                  <div className="aspect-[4/3.6] w-full overflow-hidden flex items-center justify-center">
-                    <EditorialImage
-                      src={piece.image}
-                      alt={piece.name}
-                      fallbackTone={piece.fallbackTone}
-                      fallbackLabel={piece.name}
-                      className="w-full h-full object-contain mix-blend-multiply"
-                    />
-                  </div>
-                  <div className="mt-3 flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <h2 className="text-[10px] uppercase tracking-[0.14em] font-medium text-[#1A1918] truncate">
-                        {piece.name}
-                      </h2>
-                      <p className="mt-0.5 text-[11px] text-[#7A756D] tabular-nums">
-                        &euro;{piece.price.toLocaleString('en-US')}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onToggleSavePiece(piece)}
-                      aria-label={inBag ? 'Remove from bag' : 'Quick add to bag'}
-                      className="w-7 h-7 flex items-center justify-center text-[#1A1918] cursor-pointer"
-                    >
-                      {inBag ? (
-                        <Check className="w-4 h-4" />
-                      ) : (
-                        <Plus className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
         </aside>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

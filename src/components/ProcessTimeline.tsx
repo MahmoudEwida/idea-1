@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LUXURY_EASE, PROCESS_STEPS } from '../data/atelierData';
 import { motion } from 'motion/react';
+import { ATHBAH_PROCESS_STEPS, LUXURY_EASE } from '../data/athbahData';
 import { EditorialImage } from './EditorialImage';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,9 +16,9 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const total = PROCESS_STEPS.length;
+  const total = ATHBAH_PROCESS_STEPS.length;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mm = gsap.matchMedia();
 
     mm.add('(min-width: 640px)', () => {
@@ -27,7 +27,7 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
       const st = ScrollTrigger.create({
         trigger: sectionRef.current,
         start: 'top top',
-        end: '+=300%',
+        end: '+=280%',
         pin: true,
         scrub: 0.8,
         anticipatePin: 1,
@@ -62,58 +62,57 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
     }
   };
 
-  const activeStep = PROCESS_STEPS[activeIndex];
+  const activeStep = ATHBAH_PROCESS_STEPS[activeIndex];
 
   return (
-    <section
-      id="process"
-      ref={sectionRef}
-      aria-label="Scroll-Pinned Bespoke Process Timeline"
-      className="relative z-10 w-full sm:h-screen bg-transparent flex items-center py-20 sm:py-0 px-6 sm:px-10 lg:px-16 overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 sm:grid-cols-12 gap-10 lg:gap-16 items-center">
-        {/* Left Column (50% visual weight): Locked Headline + Scroll-Synced 4-Step Accordion */}
-        <div className="sm:col-span-6 flex flex-col justify-center lg:pr-8">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#7A756D] mb-4">
-            Bespoke Commissions
+    <div className="relative w-full">
+      <section
+        id="process"
+        ref={sectionRef}
+        aria-label="رحلة تفصيل عبايتكِ في عذبة"
+        className="relative z-10 w-full sm:h-screen bg-transparent flex items-center py-20 sm:pt-24 sm:pb-10 px-6 sm:px-10 lg:px-16 overflow-hidden"
+      >
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-14 items-center">
+        {/* Right Column (RTL Start): Headline + 4-Step Accordion */}
+        <div className="sm:col-span-6 flex flex-col justify-center lg:pl-8">
+          <p className="text-xs text-[#6A6762] mb-2">
+            التفصيل حسب الطلب · من التأكيد حتى الاستلام
           </p>
-          <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] text-[#1A1918] font-normal">
-            From first
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.38] text-[#0B1B3B] font-bold">
+            من اختيار طولكِ
             <br />
-            conversation
-            <br />
-            <span className="italic font-light text-[#433E38]">
-              to final stitch.
+            <span className="font-normal text-[#1E335C]">
+              حتى باب بيتكِ.
             </span>
           </h2>
 
-          <div className="mt-10 divide-y divide-[#1A1918]/12 border-t border-b border-[#1A1918]/12">
-            {PROCESS_STEPS.map((step, idx) => {
+          <div className="mt-5 sm:mt-6 divide-y divide-[#0B1B3B]/12 border-t border-b border-[#0B1B3B]/12">
+            {ATHBAH_PROCESS_STEPS.map((step, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <div
                   key={step.id}
-                  className={`py-4 sm:py-5 transition-opacity duration-500 ${
-                    isActive ? 'opacity-100' : 'opacity-30 hover:opacity-65'
+                  className={`py-3 sm:py-3.5 transition-opacity duration-500 ${
+                    isActive ? 'opacity-100' : 'opacity-35 hover:opacity-70'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => handleSelectStep(idx)}
                     aria-expanded={isActive}
-                    className="w-full text-left flex items-baseline justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1A1918]"
+                    className="w-full text-right flex items-baseline justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0B1B3B]"
                   >
-                    <div className="flex items-baseline gap-4">
-                      <span className="text-[11px] uppercase tracking-[0.18em] text-[#1A1918] tabular-nums font-medium">
+                    <div className="flex items-baseline gap-3">
+                      <span className="text-xs text-[#0B1B3B] font-semibold">
                         {step.number}.
                       </span>
-                      <span className="font-serif text-2xl sm:text-[1.75rem] text-[#1A1918]">
+                      <span className="font-serif text-xl sm:text-[1.4rem] leading-[1.4] font-bold text-[#0B1B3B]">
                         {step.title}
                       </span>
                     </div>
 
                     <span
-                      className={`text-[10px] uppercase tracking-[0.16em] text-[#7A756D] hidden sm:inline transition-opacity duration-400 ${
+                      className={`text-[11px] text-[#6A6762] hidden sm:inline shrink-0 transition-opacity duration-400 ${
                         isActive ? 'opacity-100' : 'opacity-0'
                       }`}
                     >
@@ -121,7 +120,6 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
                     </span>
                   </button>
 
-                  {/* Smooth CSS grid-template-rows accordion collapse/expand */}
                   <div
                     className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive
@@ -130,11 +128,11 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="pt-3 pl-9 pr-2 space-y-2">
-                        <p className="text-sm font-medium text-[#1A1918]">
+                      <div className="pt-2 pr-7 pl-2 space-y-1">
+                        <p className="text-xs sm:text-sm font-semibold text-[#111622]">
                           {step.summary}
                         </p>
-                        <p className="text-sm text-[#7A756D] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#5C5954] leading-relaxed">
                           {step.detail}
                         </p>
                       </div>
@@ -146,10 +144,10 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
           </div>
         </div>
 
-        {/* Right Column (50% visual weight): Full-Height Synchronized Editorial Photograph */}
+        {/* Left Column (RTL End): Synchronized Full-Height Editorial Photo */}
         <div className="sm:col-span-6">
-          <div className="relative aspect-[4/4.7] sm:h-[80vh] sm:aspect-auto w-full overflow-hidden bg-[#EAE6DF]">
-            {PROCESS_STEPS.map((step, idx) => {
+          <div className="relative aspect-[4/4.6] sm:h-[70vh] sm:max-h-[620px] sm:aspect-auto w-full overflow-hidden bg-[#ECE9E3] border border-[#0B1B3B]/10">
+            {ATHBAH_PROCESS_STEPS.map((step, idx) => {
               const isCurrent = idx === activeIndex;
               return (
                 <motion.div
@@ -165,26 +163,27 @@ export function ProcessTimeline({ onScrollToY }: ProcessTimelineProps) {
                 >
                   <EditorialImage
                     src={step.image}
-                    alt={`${step.number}. ${step.title} — ${step.summary}`}
+                    alt={`${step.number}. ${step.title}`}
                     fallbackTone={step.fallbackTone}
-                    fallbackLabel={`${step.number}. ${step.title}`}
-                    className="w-full h-full object-cover"
+                    fallbackLabel={step.title}
+                    className="w-full h-full object-cover object-center"
                   />
                 </motion.div>
               );
             })}
 
-            <div className="absolute bottom-5 left-5 right-5 z-20 flex items-center justify-between gap-4 px-4 py-2.5 bg-[#F4F2EE]/88 backdrop-blur-md border border-[#1A1918]/10">
-              <span className="text-[10px] uppercase tracking-[0.18em] text-[#1A1918] tabular-nums">
-                {activeStep.number} / 0{total} &middot; {activeStep.title}
+            <div className="absolute bottom-5 inset-x-5 z-20 flex items-center justify-between gap-4 px-4 py-2.5 bg-[#F5F3EF]/90 backdrop-blur-md border border-[#0B1B3B]/12">
+              <span className="text-xs font-semibold text-[#0B1B3B]">
+                {activeStep.number} / ٠{total} &middot; {activeStep.title}
               </span>
-              <span className="text-[10px] uppercase tracking-[0.16em] text-[#7A756D] hidden sm:inline">
+              <span className="text-[11px] text-[#6A6762] hidden sm:inline">
                 {activeStep.duration}
               </span>
             </div>
           </div>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

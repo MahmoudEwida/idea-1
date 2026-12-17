@@ -1,46 +1,47 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, X } from 'lucide-react';
-import { LUXURY_EASE } from '../data/atelierData';
+import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import {
+  AppRoute,
+  BRAND_INFO,
+  HEADER_LINKS,
+  LUXURY_EASE,
+} from '../data/athbahData';
 
 interface FloatingNavbarProps {
   visible: boolean;
-  onScrollTo: (sectionId: string) => void;
+  currentRoute: AppRoute;
+  cartCount: number;
+  onNavigate: (route: AppRoute) => void;
+  onOpenCart: () => void;
+  onOpenSearch: () => void;
 }
 
-const NAV_LINKS = [
-  { id: 'collections', label: 'Collections' },
-  { id: 'craft', label: 'Craft' },
-  { id: 'fabrics', label: 'Fabrics' },
-  { id: 'process', label: 'Process' },
-  { id: 'atelier', label: 'Atelier' },
-];
-
-export function FloatingNavbar({ visible, onScrollTo }: FloatingNavbarProps) {
-  const [activeSection, setActiveSection] = useState<string>('');
+export function FloatingNavbar({
+  visible,
+  currentRoute,
+  cartCount,
+  onNavigate,
+  onOpenCart,
+  onOpenSearch,
+}: FloatingNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + window.innerHeight * 0.38;
-      let current = '';
-      for (const link of NAV_LINKS) {
-        const el = document.getElementById(link.id);
-        if (el && el.offsetTop <= scrollPos) {
-          current = link.id;
-        }
-      }
-      setActiveSection(current);
-    };
+  const navLinks = HEADER_LINKS.filter((item) => item.route.type !== 'home');
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const isRouteActive = (route: AppRoute) => {
+    if (route.type === 'category' && currentRoute.type === 'category') {
+      return route.slug === currentRoute.slug;
+    }
+    if (route.type === 'blog' && (currentRoute.type === 'blog' || currentRoute.type === 'article')) {
+      return true;
+    }
+    return false;
+  };
 
-  const handleNavClick = (id: string) => {
+  const handleGo = (route: AppRoute) => {
     setMobileMenuOpen(false);
-    onScrollTo(id);
+    onNavigate(route);
   };
 
   return (
@@ -50,74 +51,103 @@ export function FloatingNavbar({ visible, onScrollTo }: FloatingNavbarProps) {
           initial={{ opacity: 0, y: -24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -24 }}
-          transition={{ duration: 0.6, ease: LUXURY_EASE }}
-          className="fixed top-4 md:top-5 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-2rem)] max-w-[740px]"
+          transition={{ duration: 0.55, ease: LUXURY_EASE }}
+          className="fixed top-3 md:top-4 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-1.5rem)] max-w-[920px]"
         >
-          <div className="flex items-center justify-between gap-4 md:gap-8 px-4 md:px-5 py-2 rounded-full bg-[#F4F2EE]/80 backdrop-blur-[14px] border border-[#1A1918]/10 shadow-[0_10px_36px_rgba(26,25,24,0.1)]">
-            {/* Zone 1: Brand Wordmark */}
+          <div className="flex items-center justify-between gap-4 md:gap-6 px-3.5 md:px-5 py-2 rounded-full bg-[#F5F3EF]/88 backdrop-blur-[14px] border border-[#0B1B3B]/12 shadow-[0_12px_36px_rgba(11,27,59,0.1)]">
+            {/* Zone 1: Clean Transparent Navy Athbah Logo */}
             <button
               type="button"
-              onClick={() => onScrollTo('hero')}
-              className="font-serif text-base md:text-[17px] tracking-[0.06em] text-[#1A1918] whitespace-nowrap shrink-0 cursor-pointer px-1"
+              onClick={() => handleGo({ type: 'home' })}
+              className="flex items-center shrink-0 h-10 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+              aria-label="عذبة — الصفحة الرئيسية"
             >
-              Maison Sélène
+              <img
+                src={BRAND_INFO.logoNavy}
+                alt="شعار عذبة"
+                className="h-12 w-auto object-contain scale-[1.18]"
+              />
             </button>
 
-            {/* Zone 2: Clean single-line text links */}
+            {/* Zone 2: Clean Single-Line Arabic Navigation Links */}
             <nav
-              aria-label="Primary Navigation"
-              className="hidden md:flex items-center gap-6"
+              aria-label="التنقل الرئيسي"
+              className="hidden lg:flex items-center gap-5"
             >
-              {NAV_LINKS.map((link) => {
-                const isActive = activeSection === link.id;
+              {navLinks.map((link) => {
+                const active = isRouteActive(link.route);
                 return (
                   <button
-                    key={link.id}
+                    key={link.label}
                     type="button"
-                    onClick={() => handleNavClick(link.id)}
-                    className={`relative text-[10px] uppercase tracking-[0.16em] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer py-1 ${
-                      isActive
-                        ? 'text-[#1A1918] font-medium'
-                        : 'text-[#7A756D] hover:text-[#1A1918]'
+                    onClick={() => handleGo(link.route)}
+                    className={`relative text-[12px] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer py-1 ${
+                      active
+                        ? 'text-[#0B1B3B] font-semibold'
+                        : 'text-[#5C5954] hover:text-[#0B1B3B]'
                     }`}
                   >
                     {link.label}
-                    {isActive && (
+                    {active && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute left-0 right-0 -bottom-0.5 h-[1px] bg-[#1A1918]"
+                        className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#0B1B3B]"
                         transition={{ duration: 0.35, ease: LUXURY_EASE }}
                       />
                     )}
                   </button>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => handleGo({ type: 'blog' })}
+                className={`relative text-[12px] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer py-1 ${
+                  currentRoute.type === 'blog' || currentRoute.type === 'article'
+                    ? 'text-[#0B1B3B] font-semibold'
+                    : 'text-[#5C5954] hover:text-[#0B1B3B]'
+                }`}
+              >
+                المدونة
+              </button>
             </nav>
 
-            {/* Zone 3: Solid Obsidian Primary CTA */}
+            {/* Zone 3: Search + Primary Cart Action */}
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => handleNavClick('book-fitting')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1A1918] text-[#F4F2EE] text-[10px] uppercase tracking-[0.15em] font-medium whitespace-nowrap shrink-0 hover:bg-[#312F2C] transition-colors duration-200 cursor-pointer"
+                onClick={onOpenSearch}
+                aria-label="بحث في عذبة"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[#0B1B3B] hover:bg-[#0B1B3B]/8 transition-colors cursor-pointer"
               >
-                <span aria-hidden="true" className="text-[8px] leading-none opacity-80">
-                  &bull;
-                </span>
-                <span>Book a Fitting</span>
+                <Search className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
-                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="md:hidden flex items-center justify-center w-9 h-9 rounded-full text-[#1A1918] hover:bg-[#1A1918]/5 transition-colors cursor-pointer"
+                onClick={onOpenCart}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1B3B] text-[#F5F3EF] text-[12px] font-medium whitespace-nowrap shrink-0 hover:bg-[#142B59] transition-colors duration-200 cursor-pointer"
               >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>السلة</span>
+                <span className="tabular-nums opacity-90">({cartCount})</span>
+              </button>
+
+              <button
+                type="button"
+                aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="lg:hidden flex items-center justify-center w-9 h-9 rounded-full text-[#0B1B3B] hover:bg-[#0B1B3B]/8 transition-colors cursor-pointer"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-4 h-4" />
+                ) : (
+                  <Menu className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
 
+          {/* Mobile Drawer */}
           <AnimatePresence>
             {mobileMenuOpen && (
               <motion.nav
@@ -125,20 +155,41 @@ export function FloatingNavbar({ visible, onScrollTo }: FloatingNavbarProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.25, ease: LUXURY_EASE }}
-                aria-label="Mobile Navigation"
-                className="md:hidden mt-2 rounded-2xl bg-[#F4F2EE]/95 backdrop-blur-md border border-[#1A1918]/12 p-4 shadow-[0_12px_36px_rgba(26,25,24,0.12)]"
+                aria-label="قائمة الجوال"
+                className="lg:hidden mt-2 rounded-2xl bg-[#F5F3EF]/96 backdrop-blur-md border border-[#0B1B3B]/14 p-4 shadow-[0_14px_38px_rgba(11,27,59,0.14)]"
               >
-                <div className="flex flex-col divide-y divide-[#1A1918]/8">
-                  {NAV_LINKS.map((link) => (
+                <div className="flex flex-col divide-y divide-[#0B1B3B]/10">
+                  {HEADER_LINKS.map((link) => (
                     <button
-                      key={link.id}
+                      key={link.label}
                       type="button"
-                      onClick={() => handleNavClick(link.id)}
-                      className="py-3 text-left text-[11px] uppercase tracking-[0.16em] text-[#1A1918] hover:text-[#7A756D] transition-colors cursor-pointer"
+                      onClick={() => handleGo(link.route)}
+                      className="py-3 text-right text-sm font-medium text-[#111622] hover:text-[#0B1B3B] transition-colors cursor-pointer"
                     >
                       {link.label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => handleGo({ type: 'blog' })}
+                    className="py-3 text-right text-sm font-medium text-[#111622] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                  >
+                    المدونة (١٩ مقالاً)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleGo({ type: 'static', slug: 'about' })}
+                    className="py-3 text-right text-sm text-[#6A6762] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                  >
+                    من نحن
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleGo({ type: 'static', slug: 'faq' })}
+                    className="py-3 text-right text-sm text-[#6A6762] hover:text-[#0B1B3B] transition-colors cursor-pointer"
+                  >
+                    الأسئلة الشائعة
+                  </button>
                 </div>
               </motion.nav>
             )}

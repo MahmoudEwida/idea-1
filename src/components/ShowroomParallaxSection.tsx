@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SHOWROOM_IMAGE, SHOWROOM_SECONDARY_IMAGE } from '../data/atelierData';
+import { AppRoute, ATHBAH_ASSETS } from '../data/athbahData';
 import { EditorialImage } from './EditorialImage';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function ShowroomParallaxSection() {
+interface ShowroomParallaxSectionProps {
+  onNavigate: (route: AppRoute) => void;
+}
+
+export function ShowroomParallaxSection({
+  onNavigate,
+}: ShowroomParallaxSectionProps) {
   const collageRef = useRef<HTMLElement>(null);
   const floatCardRef = useRef<HTMLDivElement>(null);
   const secondaryPhotoRef = useRef<HTMLDivElement>(null);
@@ -18,9 +24,9 @@ export function ShowroomParallaxSection() {
         if (floatCardRef.current && collageRef.current) {
           gsap.fromTo(
             floatCardRef.current,
-            { y: 60 },
+            { y: 55 },
             {
-              y: -75,
+              y: -70,
               ease: 'none',
               scrollTrigger: {
                 trigger: collageRef.current,
@@ -35,9 +41,9 @@ export function ShowroomParallaxSection() {
         if (secondaryPhotoRef.current && collageRef.current) {
           gsap.fromTo(
             secondaryPhotoRef.current,
-            { y: 95 },
+            { y: 90 },
             {
-              y: -40,
+              y: -35,
               ease: 'none',
               scrollTrigger: {
                 trigger: collageRef.current,
@@ -58,49 +64,57 @@ export function ShowroomParallaxSection() {
     <section
       id="atelier"
       ref={collageRef}
-      aria-label="Paris Atelier Showroom — One Client at a Time"
-      className="relative z-10 w-full pb-20 sm:pb-28 lg:pb-36 bg-transparent border-b border-[#1A1918]/12"
+      aria-label="قصة عذبة — تُصنع لكِ وحدكِ"
+      className="relative z-10 w-full pb-20 sm:pb-28 lg:pb-36 bg-transparent border-b border-[#0B1B3B]/12"
     >
-      {/* Full-Bleed Sunlit Architectural Showroom Photograph */}
-      <div className="relative w-full h-[68vh] sm:h-[78vh] lg:h-[84vh] overflow-hidden bg-[#EAE6DF]">
+      {/* Full-Bleed Architectural Brand Story Hero */}
+      <div className="relative w-full h-[64vh] sm:h-[74vh] lg:h-[80vh] overflow-hidden bg-[#0B1B3B]">
         <EditorialImage
-          src={SHOWROOM_IMAGE}
-          alt="Sunlit Parisian atelier showroom with arched mirror, neutral garment rack, leather armchair, and sheer floor-to-ceiling curtains"
-          fallbackTone="from-[#EAE5DC] via-[#DDD5C9] to-[#CEC5B8]"
-          fallbackLabel="14 Rue Saint-Honoré, Paris"
-          className="w-full h-full object-cover"
+          src={ATHBAH_ASSETS.showroomArchitectural}
+          alt="عذبة للعبايات السعودية الفاخرة — صالة العرض والتفصيل"
+          fallbackTone="from-[#142342] via-[#0B1B3B] to-[#071229]"
+          fallbackLabel="عذبة — تُصنع لكِ وحدكِ"
+          className="w-full h-full object-cover object-center"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A1918]/25 via-transparent to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1B3B]/45 via-transparent to-transparent"
         />
       </div>
 
-      {/* Asynchronous Overlapping Editorial Card (Bottom-Left) + Secondary Interior Photo (Bottom-Right) */}
+      {/* Asynchronous Overlapping Story Card + Secondary Detail Portrait */}
       <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 -mt-12 sm:-mt-20 lg:-mt-28 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div
           ref={floatCardRef}
-          className="md:col-span-6 lg:col-span-5 bg-[#F4F2EE] border border-[#1A1918]/10 p-8 sm:p-11 shadow-[0_24px_70px_rgba(26,25,24,0.08)] will-change-transform"
+          className="md:col-span-6 lg:col-span-5 bg-[#F5F3EF] border border-[#0B1B3B]/12 p-8 sm:p-11 shadow-[0_24px_70px_rgba(11,27,59,0.1)] will-change-transform"
         >
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#7A756D]">
-            14 Rue Saint-Honoré &middot; Paris Ier
+          <p className="text-xs text-[#6A6762]">
+            من نحن · عذبة للعبايات السعودية
           </p>
-          <h2 className="mt-4 font-serif text-4xl sm:text-5xl leading-[1.06] text-[#1A1918] font-normal">
-            One client
+          <h2 className="mt-3 font-serif text-4xl sm:text-5xl leading-[1.42] text-[#0B1B3B] font-bold">
+            عذبة…
             <br />
-            <span className="italic font-light text-[#433E38]">
-              at a time.
+            <span className="font-normal text-[#1E335C]">
+              تُصنع لكِ وحدكِ.
             </span>
           </h2>
-          <p className="mt-5 text-sm text-[#7A756D] leading-relaxed">
-            When you step into our courtyard salon, the doors close to every
-            other appointment. Natural north light, unhurried fittings, and
-            three hundred bolts of rare Italian and French cloth wait for your
-            hand alone.
+          <p className="mt-5 text-sm sm:text-[15px] text-[#5C5954] leading-relaxed">
+            في عالمٍ يبيع بالجملة، اخترنا أن نخيط لكِ. كل عباية في عذبة تبدأ
+            رحلتها بعد طلبكِ: خامة تُنتقى بعناية، ومقاسٌ يُؤخذ من طولكِ أنتِ،
+            ويدٌ ماهرة تمنحها الوقت الذي تستحقه. نصمّم لكِ عبايات تجمع الأصالة
+            بلمسة عصرية، بفخامة هادئة لا تحتاج ضجيجاً لتُلاحَظ.
           </p>
-          <div className="mt-7 pt-5 border-t border-[#1A1918]/10 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#7A756D]">
-            <span>Tue – Sat · 10:00 – 19:00</span>
-            <span className="text-[#1A1918]">By Appointment</span>
+          <div className="mt-7 pt-5 border-t border-[#0B1B3B]/10 flex items-center justify-between gap-4">
+            <span className="text-xs text-[#6A6762]">
+              تفصيلةٌ تتكلم عنكِ بهدوء
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate({ type: 'static', slug: 'about' })}
+              className="text-xs font-semibold text-[#0B1B3B] border-b border-[#0B1B3B] pb-0.5 hover:opacity-75 transition-opacity cursor-pointer"
+            >
+              اقرئي قصتنا
+            </button>
           </div>
         </div>
 
@@ -108,19 +122,19 @@ export function ShowroomParallaxSection() {
           ref={secondaryPhotoRef}
           className="md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9 will-change-transform"
         >
-          <div className="bg-[#F4F2EE] p-2.5 border border-[#1A1918]/10 shadow-[0_22px_60px_rgba(26,25,24,0.1)]">
-            <div className="aspect-[4/4.6] overflow-hidden bg-[#EAE6DF]">
+          <div className="bg-[#F5F3EF] p-2.5 border border-[#0B1B3B]/12 shadow-[0_22px_60px_rgba(11,27,59,0.12)]">
+            <div className="aspect-[4/4.6] overflow-hidden bg-[#ECE9E3]">
               <EditorialImage
-                src={SHOWROOM_SECONDARY_IMAGE}
-                alt="Draped sheer linen curtains and sculpted armchair inside the private fitting room"
-                fallbackTone="from-[#E5DFD6] to-[#CFC6B9]"
-                fallbackLabel="Private Fitting Salon"
-                className="w-full h-full object-cover"
+                src={ATHBAH_ASSETS.closeupMurooj01}
+                alt="تفاصيل الخياطة اليدوية والدانتيل والمخمل الفاخر في عبايات عذبة"
+                fallbackTone="from-[#E5E2DC] to-[#CFCAC0]"
+                fallbackLabel="تفاصيل الخياطة اليدوية والدانتيل"
+                className="w-full h-full object-cover object-center"
               />
             </div>
           </div>
-          <p className="mt-3 text-[10px] uppercase tracking-[0.16em] text-[#7A756D] text-right">
-            Private Salon &middot; Courtyard Wing
+          <p className="mt-3 text-xs text-[#6A6762] text-left">
+            تفاصيل الخياطة اليدوية · دانتيل ومخمل فاخر
           </p>
         </div>
       </div>

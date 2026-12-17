@@ -148,28 +148,28 @@ function runSilkAmbientLoop(
         smoothY,
         auraR
       );
-      aura.addColorStop(0, `rgba(210, 194, 174, ${(0.44 * headFade).toFixed(3)})`);
-      aura.addColorStop(0.5, `rgba(228, 218, 204, ${(0.2 * headFade).toFixed(3)})`);
-      aura.addColorStop(1, 'rgba(244, 242, 238, 0)');
+      aura.addColorStop(0, `rgba(122, 148, 194, ${(0.34 * headFade).toFixed(3)})`);
+      aura.addColorStop(0.5, `rgba(180, 198, 226, ${(0.18 * headFade).toFixed(3)})`);
+      aura.addColorStop(1, 'rgba(245, 243, 239, 0)');
       ctx.fillStyle = aura;
       ctx.beginPath();
       ctx.arc(smoothX, smoothY, auraR, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 2. Fast-evaporating silky linen wake stamps (each vanishes in 320ms even while moving!)
+    // 2. Fast-evaporating royal navy silk wake stamps (each vanishes in 320ms even while moving!)
     for (let i = 0; i < stamps.length; i++) {
       const s = stamps[i];
       const rawLife = Math.max(0, 1 - (now - s.bornAt) / s.ttl);
       const fade = rawLife * rawLife;
-      const alpha = 0.24 * fade;
+      const alpha = 0.22 * fade;
       if (alpha < 0.005) continue;
 
       const currentR = s.r + (1 - rawLife) * 28;
       const puff = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, currentR);
-      puff.addColorStop(0, `rgba(170, 148, 124, ${alpha.toFixed(3)})`);
-      puff.addColorStop(0.55, `rgba(202, 186, 166, ${(alpha * 0.45).toFixed(3)})`);
-      puff.addColorStop(1, 'rgba(244, 242, 238, 0)');
+      puff.addColorStop(0, `rgba(27, 54, 108, ${alpha.toFixed(3)})`);
+      puff.addColorStop(0.55, `rgba(92, 122, 176, ${(alpha * 0.45).toFixed(3)})`);
+      puff.addColorStop(1, 'rgba(245, 243, 239, 0)');
       ctx.fillStyle = puff;
       ctx.beginPath();
       ctx.arc(s.x, s.y, currentR, 0, Math.PI * 2);
@@ -188,9 +188,9 @@ function runSilkAmbientLoop(
         smoothY,
         influenceRadius * 1.2
       );
-      accentGrad.addColorStop(0, `rgba(136, 114, 92, ${(0.3 * headFade).toFixed(3)})`);
-      accentGrad.addColorStop(0.65, `rgba(136, 114, 92, ${(0.11 * headFade).toFixed(3)})`);
-      accentGrad.addColorStop(1, 'rgba(136, 114, 92, 0)');
+      accentGrad.addColorStop(0, `rgba(11, 27, 59, ${(0.34 * headFade).toFixed(3)})`);
+      accentGrad.addColorStop(0.65, `rgba(30, 56, 108, ${(0.14 * headFade).toFixed(3)})`);
+      accentGrad.addColorStop(1, 'rgba(11, 27, 59, 0)');
 
       const subtleGrad = ctx.createRadialGradient(
         smoothX,
@@ -200,9 +200,9 @@ function runSilkAmbientLoop(
         smoothY,
         influenceRadius * 1.2
       );
-      subtleGrad.addColorStop(0, `rgba(26, 25, 24, ${(0.13 * headFade).toFixed(3)})`);
-      subtleGrad.addColorStop(0.65, `rgba(26, 25, 24, ${(0.05 * headFade).toFixed(3)})`);
-      subtleGrad.addColorStop(1, 'rgba(26, 25, 24, 0)');
+      subtleGrad.addColorStop(0, `rgba(38, 68, 128, ${(0.18 * headFade).toFixed(3)})`);
+      subtleGrad.addColorStop(0.65, `rgba(38, 68, 128, ${(0.07 * headFade).toFixed(3)})`);
+      subtleGrad.addColorStop(1, 'rgba(38, 68, 128, 0)');
 
       for (let line = 0; line < THREAD_COUNT; line++) {
         const ratio = (line + 1) / (THREAD_COUNT + 1);

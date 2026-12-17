@@ -432,31 +432,63 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  // pictures -> textures (warm linen placeholder shows until each arrives)
+  // pictures -> textures (warm linen placeholder shows until each arrives; defer until near viewport to avoid burst requests)
   const tex: WebGLTexture[] = [];
   const aspect = items.map(() => 0.667);
   let destroyed = false;
-  items.forEach((it, i) => {
+  let startedTextures = false;
+  const loadTimers: number[] = [];
+
+  items.forEach(() => {
     const t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([228, 222, 214, 255]));
     tex.push(t);
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (destroyed) return;
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      aspect[i] = img.naturalWidth / img.naturalHeight;
-    };
-    img.src = it.src;
   });
   gl.bindTexture(gl.TEXTURE_2D, null);
+
+  const startTextureLoads = () => {
+    if (startedTextures || destroyed) return;
+    startedTextures = true;
+    items.forEach((it, i) => {
+      const timer = window.setTimeout(() => {
+        if (destroyed) return;
+        const t = tex[i];
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          if (destroyed) return;
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          aspect[i] = img.naturalWidth / img.naturalHeight;
+        };
+        img.src = it.src;
+      }, i * 110);
+      loadTimers.push(timer);
+    });
+  };
+
+  let io: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== "undefined") {
+    io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          startTextureLoads();
+          io?.disconnect();
+          io = null;
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+    io.observe(host);
+  } else {
+    startTextureLoads();
+  }
 
   // ── state ──
   let W = 1, H = 1, dpr = 1;
@@ -793,6 +825,9 @@ export function createCarousel(host: HTMLElement, opts: CarouselOptions): Carous
   return {
     destroy() {
       destroyed = true;
+      io?.disconnect();
+      io = null;
+      loadTimers.forEach((id) => window.clearTimeout(id));
       cancelAnimationFrame(raf);
       ro.disconnect();
       host.removeEventListener("pointerdown", onDown);

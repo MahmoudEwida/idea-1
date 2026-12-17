@@ -27,6 +27,34 @@ export default defineConfig(() => {
           }
         },
       },
+      // Set long-term immutable caching for content-hashed /assets/* files
+      // (both Vite build bundles and /assets/aistudio/* media) to prevent
+      // redundant proxy requests on page reloads.
+      {
+        name: 'cache-static-assets',
+        configurePreviewServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.url && req.url.startsWith('/assets/')) {
+              res.setHeader(
+                'Cache-Control',
+                'public, max-age=31536000, immutable'
+              );
+            }
+            next();
+          });
+        },
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.url && req.url.startsWith('/assets/aistudio/')) {
+              res.setHeader(
+                'Cache-Control',
+                'public, max-age=31536000, immutable'
+              );
+            }
+            next();
+          });
+        },
+      },
     ],
     resolve: {
       alias: {
@@ -34,11 +62,17 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+    preview: {
+      port: 3000,
+      host: '0.0.0.0',
+      allowedHosts: true,
     },
   };
 });
